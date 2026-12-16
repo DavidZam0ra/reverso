@@ -40,3 +40,18 @@ describe("toOrigin", () => {
     expect(toOrigin("not a url")).toBeUndefined();
   });
 });
+
+describe("style-src", () => {
+  it("requires the nonce in production", () => {
+    const csp = buildContentSecurityPolicy({ nonce: "abc", isDevelopment: false });
+
+    expect(csp).toContain("style-src 'self' 'nonce-abc'");
+    expect(csp).not.toContain("'unsafe-inline'");
+  });
+
+  it("allows inline styles only in development, for the Next.js dev overlay", () => {
+    const csp = buildContentSecurityPolicy({ nonce: "abc", isDevelopment: true });
+
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+  });
+});

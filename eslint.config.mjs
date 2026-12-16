@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Amplify adapter output
+    ".amplify/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

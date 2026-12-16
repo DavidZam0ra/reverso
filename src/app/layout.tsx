@@ -1,7 +1,13 @@
-import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
+import type { ReactNode } from "react";
+import "@/ui/tokens.css";
 import "./globals.css";
+
+// next/font downloads the fonts at build time and serves them from our origin.
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
+const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 export const metadata: Metadata = {
   title: "Reverso",
@@ -18,7 +24,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // nonce-based CSP set in src/proxy.ts requires.
   await headers();
   return (
-    <html lang="es">
+    <html lang="es" className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -1,0 +1,69 @@
+/* Dirección visual "Pista" (docs/diseno.md). Fuente única de color y forma. */
+:root {
+  /* Superficies */
+  --bg: #0d0f12;
+  --surface: #171a1f;
+  --surface-2: #23272e;
+  --nav: #111418;
+  --border: #232831;
+  --border-strong: #2e343d;
+
+  /* Texto */
+  --text: #f2f4f7;
+  --text-muted: #9aa2af;
+  --text-faint: #7a8290;
+
+  /* Acento y estados */
+  --accent: #c8f53a;
+  --accent-on: #0d0f12;
+  --accent-soft: #2c3610;
+  --accent-dim: #5e7320;
+  --warn: #f2c94c;
+  --warn-soft: #3a3112;
+  --changed: #ff5c7a;
+
+  /* Familias de deporte: texto / fondo del chip */
+  --fam-running-fg: #c8f53a;
+  --fam-running-bg: #2c3610;
+  --fam-water-fg: #3dd6f5;
+  --fam-water-bg: #0f3440;
+  --fam-cycling-fg: #ff8a3d;
+  --fam-cycling-bg: #3d2310;
+  --fam-strength-fg: #b9a3ff;
+  --fam-strength-bg: #2a2245;
+  --fam-combat-fg: #ff6b5e;
+  --fam-combat-bg: #3f1a17;
+  --fam-racket-fg: #f59bea;
+  --fam-racket-bg: #3a1736;
+  --fam-team-fg: #5fa8ff;
+  --fam-team-bg: #14284a;
+  --fam-mind_body-fg: #7ee0b5;
+  --fam-mind_body-bg: #123a2c;
+  --fam-mountain-fg: #c9ced6;
+  --fam-mountain-bg: #2a2f37;
+  --fam-other-fg: #c9ced6;
+  --fam-other-bg: #2a2f37;
+
+  /* Forma */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --radius-chip: 4px;
+  --space: 4px;
+  --touch: 44px;
+
+  /* Tipografía (las variables --font-space-grotesk y --font-jetbrains-mono las pone next/font) */
+  --font-ui: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-num: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+[data-family="running"] { --family-fg: var(--fam-running-fg); --family-bg: var(--fam-running-bg); }
+[data-family="water"] { --family-fg: var(--fam-water-fg); --family-bg: var(--fam-water-bg); }
+[data-family="cycling"] { --family-fg: var(--fam-cycling-fg); --family-bg: var(--fam-cycling-bg); }
+[data-family="strength"] { --family-fg: var(--fam-strength-fg); --family-bg: var(--fam-strength-bg); }
+[data-family="combat"] { --family-fg: var(--fam-combat-fg); --family-bg: var(--fam-combat-bg); }
+[data-family="racket"] { --family-fg: var(--fam-racket-fg); --family-bg: var(--fam-racket-bg); }
+[data-family="team"] { --family-fg: var(--fam-team-fg); --family-bg: var(--fam-team-bg); }
+[data-family="mind_body"] { --family-fg: var(--fam-mind_body-fg); --family-bg: var(--fam-mind_body-bg); }
+[data-family="mountain"] { --family-fg: var(--fam-mountain-fg); --family-bg: var(--fam-mountain-bg); }
+[data-family="other"] { --family-fg: var(--fam-other-fg); --family-bg: var(--fam-other-bg); }

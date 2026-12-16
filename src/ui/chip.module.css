@@ -1,0 +1,41 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  font: 700 11px/1.3 var(--font-num);
+  color: var(--family-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.done {
+  background: var(--family-bg);
+}
+
+.planned {
+  border: 1px dashed var(--family-fg);
+}
+
+.changed {
+  background: var(--family-bg);
+}
+
+.changed::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--changed);
+}
+
+.missed {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}

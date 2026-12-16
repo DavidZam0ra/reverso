@@ -11,5 +11,11 @@ export default defineConfig({
   projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "npm run dev", url: baseURL, reuseExistingServer: true },
+    : {
+        // Production build: the nonce-based CSP only holds there (dev injects inline styles).
+        command: "npm run build && npm run start",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+      },
 });

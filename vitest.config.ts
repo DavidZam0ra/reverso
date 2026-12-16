@@ -6,7 +6,10 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    dir: "src",
+    include: ["**/*.test.ts"],
+    // The Amplify adapter output bundles its own node_modules (with another vitest).
+    exclude: ["**/node_modules/**", ".amplify/**", ".next/**"],
     environment: "node",
   },
 });

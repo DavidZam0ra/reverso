@@ -27,7 +27,8 @@ export function buildContentSecurityPolicy({
   return [
     "default-src 'self'",
     `script-src ${scriptSources}`,
-    `style-src 'self' 'nonce-${nonce}'`,
+    // Next's dev overlay injects inline styles; a nonce would disable 'unsafe-inline', so dev drops it.
+    isDevelopment ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
     `connect-src ${connectSources}`,
