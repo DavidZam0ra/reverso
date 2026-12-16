@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { ServiceWorkerRegistrar } from "@/client/pwa/ServiceWorkerRegistrar";
 import "@/ui/tokens.css";
 import "./globals.css";
 
@@ -12,6 +13,8 @@ const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jet
 export const metadata: Metadata = {
   title: "Reverso",
   description: "Tu cuaderno de entrenamiento: plan, realidad y coach.",
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Reverso", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
@@ -25,7 +28,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await headers();
   return (
     <html lang="es" className={`${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegistrar />
+      </body>
     </html>
   );
 }
