@@ -20,6 +20,10 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         # Retries cover a cold start of the sleeping backend.
         run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "PRODUCTION_APP_URL or CRON_SECRET not set yet: skipping"
+            exit 0
+          fi
           curl --fail --silent --show-error --max-time 60 \
             --retry 3 --retry-delay 20 --retry-all-errors \
             -X POST -H "Authorization: Bearer ${CRON_SECRET}" \
