@@ -4,7 +4,8 @@
 
 > Documento de contexto para Claude Code / CLAUDE.md. Borrador v0.1 (15/12/2026).
 > Fuentes: conversación entre David y Jorge, 6 fotos del registro en papel de Jorge (sept–nov 2026).
-> + Resumen del audio de Jorge (vía David). Jorge contará más detalles más adelante.
+>
+> - Resumen del audio de Jorge (vía David). Jorge contará más detalles más adelante.
 
 ## 1. Origen y problema
 
@@ -29,6 +30,7 @@ Esto es **lo básico**, lo que ya hace en papel y quiere en la app:
 Prioridad: este flujo (calendario + plan/hecho + detalle) es el MVP. Reportes e IA van encima, en fases siguientes.
 
 **Respuestas de Jorge al PDF (15/12) — validado por David:**
+
 - Le parece todo muy bien; **no le falta nada** de lo que hace en papel.
 - **Diseño: prefiere el oscuro ("Pista")**, lo ve más visual → dirección de diseño elegida: **Pista** (oscuro, números marcados, color por deporte).
 - **Enfoque B2C (usuario individual), no para entrenadores** → equipos/entrenadores pasan a "quizá en el futuro". El modelo de datos no lo bloquea, pero no se construye nada de equipos.
@@ -42,6 +44,7 @@ Prioridad: este flujo (calendario + plan/hecho + detalle) es el MVP. Reportes e 
 **Aclaración de Jorge (15/12, tarde):** el foco es **tener control y seguimiento de los entrenamientos con un calendario**. La IA es un extra: además de proponer sesiones, debe funcionar como **chat de preguntas** ("como Claude con Garmin / Stridee"), para resolver dudas y ayudar con otros entrenamientos (p. ej. ideas de ejercicios de natación). Mientras se construye Reverso, Jorge puede usar Stridee para sus dudas.
 
 ### Principio de producto: 100% editable (decidido por David)
+
 - Todo se puede editar siempre: sesiones planificadas, sesiones hechas, series, parciales, notas, fechas (mover de día).
 - Caso típico: planifica 4×1000 y hace 3×1000 (pequeña lesión, sin fuerzas, sin ganas) → edita lo hecho. La sesión planificada queda **intacta** y la app muestra la diferencia.
 - Modelo: **sesión planificada** y **sesión realizada** son registros separados y enlazados (la realizada puede existir sin plan = "extra").
@@ -59,7 +62,9 @@ Prioridad: este flujo (calendario + plan/hecho + detalle) es el MVP. Reportes e 
 Usa **dos capas**, y la app debería replicarlas:
 
 ### Capa 1: calendario mensual (planificación y vista general)
+
 Una hoja impresa por mes. En cada día escribe:
+
 - **Deporte(s) del día**: SWIM, BIKE, RUN, a veces dos en un día, separados por una línea (p. ej. SWIM arriba y RUN abajo).
 - **Brick**: BIKE + RUN el mismo día seguidos.
 - **Subtipo** de sesión: "RUN – easy", "RUN – series", "SWIM – técnica", "SWIM – volumen", "RUN – long 16 km", "bike regenerativo".
@@ -71,19 +76,24 @@ Una hoja impresa por mes. En cada día escribe:
 - **Marcas amarillas = periodos de vacaciones**: marca los días con fluorescente y escribe una palabra repartida a lo largo de ellos (24/09–03/10 "CAMINO DE SANTIAGO", con una o dos letras por día; en octubre "VACACIONES" a lo largo de una semana). **"FREE"** = día libre, sin entrenar.
 
 ### Periodos y días especiales (decidido)
+
 La app tiene que distinguir tres cosas que hoy Jorge mezcla en el papel:
+
 1. **Periodo bloqueado / no disponible**: vacaciones, viajes (Camino de Santiago, Madrid…). Se crea como **rango de fechas** ("del X al Y: vacaciones"), con tipo y nota. En el calendario se ve como una franja (como su fluorescente).
 2. **Descanso planificado / recuperación**: forma parte del plan (p. ej. martes y jueves descanso, o un día de recuperación tras una sesión dura). Puede ser **recurrente** ("todos los lunes REST").
 3. **Sesión no hecha**: estaba planificada y no se hizo (∅ + motivo).
 
 Impacto:
+
 - Reportes y barra de objetivo: los días de 1 y 2 **no cuentan como incumplimiento**. Solo cuenta el 3.
 - Agente IA: sabe que tras unas vacaciones toca una vuelta progresiva (Jorge lo apunta él mismo: "vuelta a la rutina + reset" el 5/10) y no planifica sesiones en periodos bloqueados.
 
 ### Capa 2: registro detallado (en el reverso de la hoja)
+
 Una línea por sesión, con este formato: `fecha → deporte → detalle`. Ejemplos reales:
 
 **Carrera**
+
 - `2/11 → RUN → 5×1000 a ritmo objetivo de 10K | 4'49" | 4'45" | 4'45" | 4'41" | 4'51"` (series con el parcial de cada repetición)
 - `3/11 → RUN → EASY 45' | 7,5 km a 6'04 min/km`
 - `8/10 → RUN → series 4×1000 | 1,3 suave 5'15" | 2,4 a 4'30"`
@@ -92,6 +102,7 @@ Una línea por sesión, con este formato: `fecha → deporte → detalle`. Ejemp
 - `26/10 → RUN → progresivo 6 km: 5'48" / 5'54" / 5'35" / 5'14" / 5'04" / 4'48"`
 
 **Natación**
+
 - `17/09 → 8×100 → ritmo medio 1:38/100 (los últimos 4 muy rápidos, luchando por no perder técnica) / 4×200 técnica y vuelta a la calma / Sensaciones 10/10`
 - `13/10 → SWIM → 2600 m: 500 calentamiento / 2×1000 con tubo + técnica / 100 m vuelta a la calma. 2600 a 2'18`
 - `7/10 → SWIM → 200 calentamiento / 5×300 con/sin/con/sin/con palas`
@@ -102,6 +113,7 @@ Una línea por sesión, con este formato: `fecha → deporte → detalle`. Ejemp
 - Escaleras: `50-100-150-200-250-300`.
 
 **Bici**
+
 - `6/10 → BIKE → 65,5 km 2h20' → Segart, con viento y muy buenas sensaciones`
 - `21/10 → BIKE → Canteras, con un compañero: 63 km, 900 m de desnivel, 2h38'`
 - `14/10 → BIKE → 57,5 km 2h13' gravel, PR`
@@ -109,6 +121,7 @@ Una línea por sesión, con este formato: `fecha → deporte → detalle`. Ejemp
 - Rutas por la zona de Valencia (Segart, Gilet…). A veces carretera y a veces gravel.
 
 **Sesiones no hechas, con motivo**
+
 - `21/09 → (no entrena) problema estomacal la noche anterior`
 - `22/09 → RUN ∅ compromiso personal`
 - `22/09 → SWIM ∅ mucho trabajo`
@@ -127,6 +140,7 @@ Una línea por sesión, con este formato: `fecha → deporte → detalle`. Ejemp
 ## 4b. Principio de producto: detalle progresivo (decidido)
 
 "Siempre con detalle, pero no siempre es posible."
+
 - **Único dato obligatorio**: deporte + fecha. Todo lo demás (duración, distancia, bloques, series, parciales, ritmos, FC, RPE, notas) es **opcional**.
 - Vale lo mismo para planificar y para registrar lo hecho, y para cualquier deporte (también los complementarios: "3 series de saco + 3' sparring + circuito" en boxeo).
 - La UI **invita** a dar más detalle (por defecto muestra la estructura completa, con atajos), pero **nunca obliga**. "Hoy he corrido 5 km chill" es un registro válido → run, 5 km, intensidad suave.
@@ -137,6 +151,7 @@ Una línea por sesión, con este formato: `fecha → deporte → detalle`. Ejemp
 ## 5. Entrada de datos (decisión clave de UX)
 
 Hoy Jorge escribe **texto libre, rápido y abreviado**. Si registrar en la app es más lento que el papel, no la va a usar. Por eso:
+
 1. **Entrada en lenguaje natural** (texto o voz) → la IA lo convierte en la estructura del punto 4 y el usuario confirma o edita. P. ej. pegar `5×1000 a ritmo 10K 4'49/4'45/4'45/4'41/4'51` y que se creen las 5 repeticiones con sus parciales.
    - **Cómo sabe el deporte**: el LLM lo deduce del texto ("5×1000 a ritmo 10K" → carrera; "8×100 con aletas", "palas" → natación; "sentadilla 4×8 a 60" → fuerza), con contexto adicional: lo planificado ese día, la actividad del reloj recién sincronizada a esa hora y los deportes del usuario. Si duda, deja el campo resaltado para que el usuario elija. Todo editable antes de guardar.
    - **Reutilizar el patrón de Blurt** (proyecto propio de David). Stack de Blurt: Angular PWA (offline con IndexedDB + sync) + NestJS con arquitectura hexagonal (ports/adapters) + MongoDB, desplegado en Render free.
@@ -145,7 +160,7 @@ Hoy Jorge escribe **texto libre, rápido y abreviado**. Si registrar en la app e
      - Flujo: nota → transcripción → extracción → **confirmación del usuario** → guardar. Con deshacer y editar.
      - Para esta app: misma arquitectura, cambiando el schema del tool (`extract_workout_sessions`: deporte, tipo, bloques, series, parciales, ritmos, material, sensaciones, estado plan/hecho). El código no se copia tal cual (Blurt usa Mongo), pero los ports y el prompt sí sirven de base.
      - Nota: el README de Blurt dice "Llama 3.3", pero el código usa `openai/gpt-oss-120b` (la constante se sigue llamando `LLAMA_MODEL`).
-   - **Privacidad (datos de salud, RGPD)**: según su documentación, Groq no entrena con los datos de la API, ofrece zero data retention configurable en *Data Controls* y guarda los datos retenidos en EE. UU. → activar ZDR y revisar el DPA y la transferencia internacional antes de producción.
+   - **Privacidad (datos de salud, RGPD)**: según su documentación, Groq no entrena con los datos de la API, ofrece zero data retention configurable en _Data Controls_ y guarda los datos retenidos en EE. UU. → activar ZDR y revisar el DPA y la transferencia internacional antes de producción.
 2. **Formulario rápido** por deporte como alternativa.
 3. **Importar archivos .FIT / GPX / TCX** exportados desde el reloj. Es universal: vale para cualquier marca.
 4. **Integraciones con relojes**: ver sección 5b.
@@ -155,15 +170,16 @@ Hoy Jorge escribe **texto libre, rápido y abreviado**. Si registrar en la app e
 
 Dispositivos de prueba disponibles: **Garmin** (Jorge y otro amigo), **Huawei** (David), **Apple Watch** (pareja de David).
 
-| Marca | Cómo se accede | ¿Vale para una app web? | Notas |
-|---|---|---|---|
-| Garmin | Garmin Connect Developer Program, API en la nube (OAuth 2.0, push/pull, archivos .FIT) | ✅ Sí | API **Personal** = datos propios, acceso inmediato (para pruebas). Para más usuarios, nivel **Starter**: empresa + aprobación de Garmin, con retrasos conocidos. |
-| Huawei | Huawei Health Kit, **REST API en la nube** (OAuth con HUAWEI ID) | ✅ Sí | Hace falta cuenta de desarrollador y solicitar Health Kit. El usuario tiene que activar "HUAWEI Health Kit" en la app Huawei Health. Verificar qué datos de entrenamiento expone (series, FC…). |
-| Apple Watch | HealthKit, **solo en el dispositivo**: no hay API en la nube | ❌ No directamente | Hace falta una **app nativa iOS** (o Capacitor/Expo) que lea HealthKit y lo mande a nuestro backend. Apple Developer Program 99 $/año. Truco para el prototipo: un **Atajo de iOS** que lea los entrenos y haga POST a un webhook nuestro. |
+| Marca       | Cómo se accede                                                                         | ¿Vale para una app web? | Notas                                                                                                                                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Garmin      | Garmin Connect Developer Program, API en la nube (OAuth 2.0, push/pull, archivos .FIT) | ✅ Sí                   | API **Personal** = datos propios, acceso inmediato (para pruebas). Para más usuarios, nivel **Starter**: empresa + aprobación de Garmin, con retrasos conocidos.                                                                           |
+| Huawei      | Huawei Health Kit, **REST API en la nube** (OAuth con HUAWEI ID)                       | ✅ Sí                   | Hace falta cuenta de desarrollador y solicitar Health Kit. El usuario tiene que activar "HUAWEI Health Kit" en la app Huawei Health. Verificar qué datos de entrenamiento expone (series, FC…).                                            |
+| Apple Watch | HealthKit, **solo en el dispositivo**: no hay API en la nube                           | ❌ No directamente      | Hace falta una **app nativa iOS** (o Capacitor/Expo) que lea HealthKit y lo mande a nuestro backend. Apple Developer Program 99 $/año. Truco para el prototipo: un **Atajo de iOS** que lea los entrenos y haga POST a un webhook nuestro. |
 
-**Arquitectura**: capa de *adaptadores de fuentes* (manual, NL, .FIT, Garmin, Huawei, Apple…) → **esquema normalizado propio** (sección 4) → guardar también el payload original. Añadir un reloj nuevo = escribir un adaptador nuevo.
+**Arquitectura**: capa de _adaptadores de fuentes_ (manual, NL, .FIT, Garmin, Huawei, Apple…) → **esquema normalizado propio** (sección 4) → guardar también el payload original. Añadir un reloj nuevo = escribir un adaptador nuevo.
 
 **Agregadores** (una sola API para muchos relojes), para valorar más adelante:
+
 - De pago: Terra, Junction (ex-Vital), ROOK, Spike, Thryve (Thryve aloja en la UE). Cuestan cientos de €/$ al mes: no tienen sentido para el MVP.
 - **Open Wearables**: open source (MIT), self-hosted y gratis (pagas tu propio hosting), con **servidor MCP** para consultar los datos con IA. Soporta Garmin, Polar, Suunto, Oura, Whoop… y Apple Health/Health Connect mediante SDK móvil. **No lista Huawei.** Candidato serio si crecemos en número de marcas.
 - Aunque usemos un agregador, Apple Health sigue necesitando una app móvil: ningún agregador lo evita.
@@ -178,10 +194,10 @@ Dispositivos de prueba disponibles: **Garmin** (Jorge y otro amigo), **Huawei** 
   - Idea a verificar: alinear el catálogo con los tipos de deporte del formato **FIT** (sport/sub_sport), para que lo importado de Garmin caiga directamente en el deporte correcto.
 - **Principal vs. complementario lo decide cada usuario**, no la app: para Jorge lo principal es natación, bici y carrera; para David pueden ser boxeo y gimnasio. Lo principal se define por el objetivo activo.
 - **Tipos de registro** según el deporte:
-  1. *Resistencia* (correr, bici, nadar, remo…): distancia, tiempo, ritmo, series, parciales, FC.
-  2. ***Fuerza / gimnasio*** (nuevo): ejercicios → series × repeticiones × peso (o tiempo), descanso, RPE por serie. Permite seguir la progresión de cargas (p. ej. sentadilla 4×8 a 60 kg → 62,5 kg) y que el coach proponga subir peso o hacer una descarga.
-  3. *Sesión libre / por bloques* (boxeo, clases, circuitos): bloques con nombre y duración ("3 × 3' saco", "sparring 3'", "circuito"), intensidad.
-  4. *Básico* (golf, pádel, cualquier otro): duración + intensidad + notas + 1–2 campos propios opcionales (hoyos, partidos…).
+  1. _Resistencia_ (correr, bici, nadar, remo…): distancia, tiempo, ritmo, series, parciales, FC.
+  2. **_Fuerza / gimnasio_** (nuevo): ejercicios → series × repeticiones × peso (o tiempo), descanso, RPE por serie. Permite seguir la progresión de cargas (p. ej. sentadilla 4×8 a 60 kg → 62,5 kg) y que el coach proponga subir peso o hacer una descarga.
+  3. _Sesión libre / por bloques_ (boxeo, clases, circuitos): bloques con nombre y duración ("3 × 3' saco", "sparring 3'", "circuito"), intensidad.
+  4. _Básico_ (golf, pádel, cualquier otro): duración + intensidad + notas + 1–2 campos propios opcionales (hoyos, partidos…).
 - Ejemplos de registro de los complementarios: pádel, golf, boxeo, gimnasio… (los de Jorge y David). Se registran con un formulario **ligero**: duración, intensidad percibida y notas, más algún campo propio de cada deporte (golf: hoyos; boxeo: rounds o ejercicios; pádel: partido o entreno).
 - Cuentan como **carga pequeña**: la IA los tiene en cuenta para no ponerte series duras el día siguiente a 1h30' de pádel, pero no son el centro de la app.
 - **Sin pulsómetro** (boxeo con guantes, gente sin banda de pecho): la carga se estima con **RPE de sesión** = intensidad percibida (1–10) × minutos. Es un método estándar en entrenamiento deportivo y no necesita FC. Si hay datos de FC (banda o reloj), se usan además. La banda de pecho es opcional, nunca obligatoria.
@@ -191,6 +207,7 @@ Dispositivos de prueba disponibles: **Garmin** (Jorge y otro amigo), **Huawei** 
 ## 5d. Uso sin cobertura (offline-first) — decidido 16/12
 
 Se registra justo al acabar de entrenar, a menudo sin señal (vestuario de piscina, montaña). Por eso:
+
 - La PWA guarda en el móvil (IndexedDB) los registros y las notas de voz, y los **sincroniza al volver la conexión**. Es el mismo patrón que Blurt.
 - El calendario y las fichas recientes se ven sin conexión (caché).
 - IDs generados en el cliente (uuid) para que reintentar la sincronización no duplique nada.
@@ -212,6 +229,7 @@ Se registra justo al acabar de entrenar, a menudo sin señal (vestuario de pisci
 ## 6. Reportes
 
 Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con sentido (feedback de David, 16/12: "muchas más gráficas, pero que tengan sentido", incluidas gráficas de líneas).
+
 - Periodos: semana, mes, 6 meses, año. Por deporte y en total.
 - Tiles: sesiones, % de plan cumplido, días de viaje/vacaciones.
 - **Líneas**:
@@ -249,7 +267,7 @@ Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con senti
 - Recomienda las **próximas sesiones** según el historial reciente, el foco de las últimas semanas, la próxima competición y su fecha, la FC y los ritmos, el material disponible, la disponibilidad (eventos) y los puntos débiles (natación).
 - Ejemplo de razonamiento esperado: "las series de 1000 ya salen a ritmo objetivo con FC controlada → siguiente bloque: trabajo de velocidad/explosividad".
 - **No inventa datos**: consulta mediante herramientas (`get_sessions`, `get_weekly_summary`, `get_next_competition`, `get_session_detail`…).
-- **Salida estructurada** (JSON con schema) para el plan propuesto, que el usuario acepta → se convierte en sesiones *planificadas*.
+- **Salida estructurada** (JSON con schema) para el plan propuesto, que el usuario acepta → se convierte en sesiones _planificadas_.
 - **Límites aplicados en código**, no solo en el prompt: incremento máximo de carga semanal y descansos mínimos.
 - **Molestias y sobrecargas ("con dos dedos de frente", decidido por David)**:
   - Sobrecarga leve o agujetas (hombro o cuádriceps cargado…) → consejos de sentido común: estiramientos suaves, movilidad, rodillo, descanso activo, bajar la intensidad o el volumen unos días, y ajustar el plan automáticamente.
@@ -263,6 +281,7 @@ Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con senti
 - **Plataforma: nuevo AWS Amplify** (relanzado en el re:Invent, dic. 2026). Todo en uno: hosting + CI/CD (GitHub/GitLab, previews por PR) + Postgres serverless con RLS + Better Auth + Data API tipo PostgREST. Plan Basic gratuito. Hackathon "Amplify Your Ideas" hasta el 15/01/2027.
 - **Framework: Next.js (App Router) + TypeScript**, full-stack. El nuevo Amplify solo ejecuta código de servidor a través de frameworks con adaptador (Next.js, Nuxt, Astro, SvelteKit, React Router); **no ejecuta un servidor NestJS**. Next.js es el más soportado.
 - **Backend dentro de Next.js** (route handlers / server actions), con la **arquitectura hexagonal de Blurt** sin NestJS:
+
   ```
   src/
     domain/          # entidades + puertos (sin dependencias de framework)
@@ -270,20 +289,22 @@ Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con senti
     infrastructure/  # adaptadores: Postgres (Drizzle), Groq, Garmin, Huawei, FIT parser…
     app/             # Next.js: UI + route handlers finos que llaman a casos de uso
   ```
+
   El dominio no conoce Amplify ni Next.js → si algún día se migra (a NestJS, Supabase…), solo cambian los adaptadores.
+
 - **BD**: PostgreSQL de Amplify, accedido con **Drizzle** (soportado; David da el visto bueno el 16/12, conoce Prisma) y migraciones SQL en el repo. Reportes = vistas / materialized views. RLS para aislar los datos de cada usuario y equipo.
 - **Región: Europa (Irlanda o Estocolmo)** → datos de salud en la UE (RGPD).
 - **Verificado en la documentación y en artículos (15/12/2026)**:
-  - **Plan Basic (0 $, sin límite de tiempo)**: hasta 25 apps, **2 entornos por app** (preview + production), 2 backends. Al mes: **5 vCPU-horas de cómputo de hosting, *builds incluidos***, 400 GB-h de memoria, **100 BCU-horas por backend**, **1 GB de BD por backend**, 100 GB de transferencia y 1M de peticiones. La BD escala hasta 1 BCU. Al llegar a un límite, los recursos **se pausan** (nunca cobra).
+  - **Plan Basic (0 $, sin límite de tiempo)**: hasta 25 apps, **2 entornos por app** (preview + production), 2 backends. Al mes: **5 vCPU-horas de cómputo de hosting, _builds incluidos_**, 400 GB-h de memoria, **100 BCU-horas por backend**, **1 GB de BD por backend**, 100 GB de transferencia y 1M de peticiones. La BD escala hasta 1 BCU. Al llegar a un límite, los recursos **se pausan** (nunca cobra).
   - Los BCU-horas no se cuentan mientras el backend está inactivo: se duerme tras 5 min sin tráfico y despierta con la siguiente petición.
   - ⚠️ **Un backend sin uso durante 7 días se pausa** hasta ejecutar `aws amplifygen3 backend resume` a mano. Para una app de un grupo pequeño (p. ej. todos de vacaciones) es un riesgo real.
-  - ❌ **Sin cron ni funciones independientes**, sin realtime/WebSockets, sin SDKs móviles y sin CDK. Todo el código de servidor va dentro de la app web (route handlers). También se puede servir una API **Hono** bajo `/api/*` con el adaptador de Node.
+  - ❌ **Sin cron ni funciones independientes**, sin realtime/WebSockets, sin SDKs móviles y sin CDK. Todo el código de servidor va dentro de la app web (route handlers). También se puede servir una API **Hono** bajo `/api/`\* con el adaptador de Node.
   - Storage: se **conecta un bucket S3 existente** como integración.
   - IA: hay integración con **Amazon Bedrock** (Amplify inyecta el modelo y la región; se llama desde una ruta del servidor y admite streaming). Se factura aparte.
   - Regiones en la UE: **eu-west-1 (Irlanda), eu-west-2 (Londres), eu-north-1 (Estocolmo)**. Frankfurt aún no.
   - Timeouts de route handlers/SSR: **no documentados** → probar pronto con una llamada larga al LLM.
 - **Mitigaciones decididas**:
-  - **Tareas programadas y keep-alive**: workflow programado de **GitHub Actions** (cron) que llama a rutas protegidas (`/api/cron/*` con secreto): resúmenes semanales, sync con Garmin y un **keep-alive diario** (`/api/cron/keepalive`, hace un `SELECT 1` en la BD) para evitar la pausa de 7 días. Diario y no semanal por margen: el cron de GitHub Actions puede retrasarse o saltarse alguna ejecución. Coste prácticamente nulo, porque el backend vuelve a dormirse a los 5 min. Verificar que cuenta como uso. Alternativa: EventBridge Scheduler fuera de Amplify.
+  - **Tareas programadas y keep-alive**: workflow programado de **GitHub Actions** (cron) que llama a rutas protegidas (`/api/cron/`\* con secreto): resúmenes semanales, sync con Garmin y un **keep-alive diario** (`/api/cron/keepalive`, hace un `SELECT 1` en la BD) para evitar la pausa de 7 días. Diario y no semanal por margen: el cron de GitHub Actions puede retrasarse o saltarse alguna ejecución. Coste prácticamente nulo, porque el backend vuelve a dormirse a los 5 min. Verificar que cuenta como uso. Alternativa: EventBridge Scheduler fuera de Amplify.
   - **Builds**: los 5 vCPU-h incluyen builds → si se agotan, hacer el build en GitHub Actions y subir el artefacto (Amplify permite desplegar subiendo un build). Medir el consumo las primeras semanas.
   - Archivos .FIT y audio: procesar en memoria y no guardarlos en el MVP. S3 solo si hace falta.
   - Servicio muy nuevo, sin ruta de migración documentada → dominio desacoplado (hexagonal) y Postgres estándar (`db dump`).
@@ -300,7 +321,7 @@ Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con senti
   - **Comprobación de cuota antes de cada llamada** al LLM + rate limiting. Al llegar al límite, mensaje claro y la app **sigue funcionando sin IA** (registro, calendario y reportes son siempre gratis porque no gastan tokens).
   - **Tope de gasto global** mensual (kill switch) para que nunca llegue una factura sorpresa.
   - Panel interno con métricas: usuarios activos, uso de IA por feature y coste mensual → es lo que dirá cuándo y cómo cobrar.
-  - Entitlements por *equipo* además de por usuario, para cuando lleguen los equipos.
+  - Entitlements por _equipo_ además de por usuario, para cuando lleguen los equipos.
 - Ahorro de tokens: modelo barato y rápido para parsear entradas; modelo mejor solo para el coach. Pasar al LLM resúmenes agregados en SQL, no el historial crudo. Cachear las recomendaciones semanales.
 
 ## 8c. Competencia y referencias
@@ -315,7 +336,7 @@ Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con senti
 
 ## 9. Preguntas abiertas
 
-- [ ] Lo que Jorge contará más adelante (funcionalidades más allá del núcleo).
+- [x] Lo que Jorge contará más adelante (funcionalidades más allá del núcleo).
 - [x] Plan vs. hecho: también "hecha distinta" → todo editable (ver principio 100% editable). Falta decidir cómo se muestra la diferencia en la UI.
 - [x] Plataforma: **mobile-first**. PWA instalable, diseñada primero para móvil (se registra justo al acabar de entrenar), y responsive para que se vea perfecta en web/escritorio.
 - [x] Nivel de detalle: siempre se invita a dar detalle, pero es opcional (ver 4b, detalle progresivo). Se puede cambiar de deporte en cualquier momento (principio 100% editable).
@@ -324,14 +345,18 @@ Objetivo: que motiven y que se entiendan de un vistazo. Solo gráficas con senti
 - [x] Apple Watch (recomendación): **no entra en el MVP** (el usuario principal, Jorge, usa Garmin). Fase de pruebas internas: **Atajo de iOS** → webhook propio (gratis, valida el adaptador). Solo cuando haya usuarios reales con Apple: **app con Capacitor** que envuelva la web y lea HealthKit (Apple Developer Program, 99 $/año). De paso se gana presencia en las stores y, en Android, acceso a Health Connect.
 
 ### Orden de integraciones propuesto
+
 > Objetivo: que el usuario **no tenga que hacer nada** después de entrenar. El reloj ya sube la actividad a Garmin Connect al sincronizar con el móvil. Nosotros la traemos de ahí:
+>
 > - **API Personal** (nuestras cuentas, acceso inmediato): **polling** desde un cron (GitHub Actions, p. ej. cada 30–60 min) → el entreno aparece solo, con algo de retraso. Por verificar: límites de uso de la API Personal.
 > - **Starter** (usuarios externos, requiere aprobación): Garmin hace **push / ping** a nuestro endpoint en cuanto el usuario sincroniza → casi instantáneo. El acceso al programa es gratuito para empresas aprobadas.
 > - Subir el .FIT a mano es solo el plan B.
+
 1. MVP: **Garmin con sincronización automática** (API Personal + cron) + entrada por lenguaje natural (texto/voz) + subir .FIT/GPX a mano como respaldo.
 2. Formulario manual rápido y deportes complementarios.
 3. Huawei Health Kit (REST) y Apple vía Atajo de iOS, solo para pruebas internas.
 4. App Capacitor (HealthKit + Health Connect) y Garmin Starter cuando haya usuarios externos. (Equipos/entrenadores: fuera del plan por ahora; Jorge ve la app enfocada al usuario individual.)
+
 - [x] Stack: nuevo AWS Amplify + Next.js/TypeScript con arquitectura hexagonal (ver sección 8).
 - [x] Documentación de Amplify verificada (ver sección 8). Quedan por probar: el timeout real de los route handlers y si el ping de GitHub Actions evita la pausa de 7 días.
 - [x] Competiciones/objetivos: sí, con barra de progreso (ver 6b). Casos reales: 10K Valencia 10/01/2027 sub 48 y Media de Castelló 31/01/2027 sub 1:55.
