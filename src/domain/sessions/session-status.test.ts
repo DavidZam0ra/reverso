@@ -125,10 +125,23 @@ describe("deriveSessionStatus", () => {
       expect(statusOf(first, activity({ distanceM: 9_000, reps: 2 }))).toBe("modified");
     });
 
-    it("does not compare an amount that some part is missing", () => {
+    it("does not compare a distance that some part is missing", () => {
       const noDistance = activity({ reps: 2 });
       expect(statusOf(activity({ distanceM: 3_000, reps: 3 }), noDistance)).toBe("done");
       expect(statusOf(activity({ distanceM: 30_000, reps: 3 }), noDistance)).toBe("done");
+    });
+
+    it("adds up only the parts with repetitions, such as intervals plus an easy jog", () => {
+      const jog = activity({ distanceM: 2_000 });
+      expect(statusOf(activity({ distanceM: 8_000, reps: 3 }), jog)).toBe("partial");
+      expect(statusOf(activity({ distanceM: 8_000, reps: 5 }), jog)).toBe("done");
+      expect(statusOf(activity({ distanceM: 8_000, reps: 6 }), jog)).toBe("modified");
+    });
+
+    it("does not compare the repetitions when no part has them", () => {
+      const half = activity({ distanceM: 5_000 });
+      expect(statusOf(half, half)).toBe("done");
+      expect(statusOf(half, activity({ distanceM: 5_000, reps: 0 }))).toBe("done");
     });
 
     it("adds up the durations when the plan has no distance", () => {

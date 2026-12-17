@@ -73,8 +73,10 @@ function compareWithPlan(
 
 type AmountComparison = "less" | "same" | "more" | "unknown";
 
+/** Adds up only the parts with repetitions: an easy jog after the intervals has none to record. */
 function compareReps(planned: PlannedSessionFacts, activities: readonly ActivityFacts[]) {
-  return compareAmount(planned.targetReps, sumIfKnown(activities.map(({ reps }) => reps)), 0);
+  const knownReps = activities.map(({ reps }) => reps).filter(isPositive);
+  return compareAmount(planned.targetReps, sum(knownReps), 0);
 }
 
 /** Distance rules when the plan has one, even if the activity lacks it; duration never replaces it. */
@@ -99,5 +101,9 @@ function compareAmount(
 
 /** Null when any part is unknown: a partial sum would look like a shorter workout. */
 function sumIfKnown(parts: readonly (number | null | undefined)[]): number | null {
-  return parts.every(isPositive) ? parts.reduce((sum, part) => sum + part, 0) : null;
+  return parts.every(isPositive) ? sum(parts) : null;
+}
+
+function sum(amounts: readonly number[]): number {
+  return amounts.reduce((total, amount) => total + amount, 0);
 }
