@@ -4,7 +4,7 @@ import { applyClientChanges, SYNC_LIMIT } from "@/application/sync/apply-client-
 import { syncRequestSchema } from "@/application/sync/client-change";
 
 /** A full batch at the size limit of each change. */
-const MAX_BODY_CHARACTERS = 1_000_000;
+const MAX_BODY_CHARACTERS = 2_000_000;
 
 function refuse(status: number, error: string): Response {
   return Response.json({ error }, { status });

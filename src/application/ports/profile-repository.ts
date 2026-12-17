@@ -1,15 +1,26 @@
 import type { CoachUsage } from "@/domain/account/coach-usage";
-import type { SportFamily } from "@/domain/sports/sport-family";
+import type { RecordingTemplate, SportFamily } from "@/domain/sports/sport-family";
 
 export interface Preferences {
   readonly displayName: string | null;
   readonly timezone: string;
 }
 
+/** A field that only one sport has, such as the holes of golf. */
+export interface ExtraField {
+  readonly key: string;
+  readonly type: "int" | "bool";
+  readonly label: string;
+}
+
 export interface CatalogSport {
   readonly id: string;
   readonly name: string;
   readonly family: SportFamily;
+  readonly template: RecordingTemplate;
+  readonly extraFields: readonly ExtraField[];
+  /** Made by the user. */
+  readonly isCustom: boolean;
 }
 
 export interface ChosenSport {

@@ -1,11 +1,35 @@
 import { z } from "zod";
 import type { ProfileRepository } from "@/application/ports/profile-repository";
 import type { CoachUsage } from "@/domain/account/coach-usage";
-import { SPORT_FAMILIES } from "@/domain/sports/sport-family";
+import { RECORDING_TEMPLATES, SPORT_FAMILIES } from "@/domain/sports/sport-family";
 import type { DataApi } from "./data-api";
 
 const preferenceRows = z.tuple([z.object({ display_name: z.string().nullable(), timezone: z.string() })]);
-const sportRows = z.array(z.object({ id: z.uuid(), name_es: z.string(), family: z.enum(SPORT_FAMILIES) }));
+const sportRows = z.array(
+  z
+    .object({
+      id: z.uuid(),
+      name_es: z.string(),
+      family: z.enum(SPORT_FAMILIES),
+      template: z.enum(RECORDING_TEMPLATES),
+      extra_fields: z
+        .array(
+          z
+            .object({ key: z.string(), type: z.enum(["int", "bool"]), label_es: z.string() })
+            .transform(({ key, type, label_es }) => ({ key, type, label: label_es })),
+        )
+        .catch([]),
+      owner_user_id: z.string().nullable(),
+    })
+    .transform((row) => ({
+      id: row.id,
+      name: row.name_es,
+      family: row.family,
+      template: row.template,
+      extraFields: row.extra_fields,
+      isCustom: row.owner_user_id !== null,
+    })),
+);
 const chosenRows = z.array(z.object({ sport_id: z.uuid(), is_primary: z.boolean() }));
 const usageRows = z.array(z.object({ input_tokens: z.number(), output_tokens: z.number() }));
 const planRows = z.tuple([
@@ -27,8 +51,8 @@ export class DataApiProfileRepository implements ProfileRepository {
   }
 
   async listCatalog() {
-    const rows = sportRows.parse(await this.api.request("sports?select=id,name_es,family&order=name_es"));
-    return rows.map(({ id, name_es, family }) => ({ id, name: name_es, family }));
+    const columns = "id,name_es,family,template,extra_fields,owner_user_id";
+    return sportRows.parse(await this.api.request(`sports?select=${columns}&is_active=is.true&order=name_es`));
   }
 
   async listChosenSports() {

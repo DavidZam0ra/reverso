@@ -3,7 +3,7 @@ import type { DateRange } from "@/domain/calendar/calendar-range";
 
 const DB_NAME = "reverso-calendar";
 /** Raise it when CalendarData changes shape: the old copy is dropped and loaded again. */
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "snapshot";
 /** One copy per device, so the next person to sign in replaces the previous one. */
 const KEY = "current";

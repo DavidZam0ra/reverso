@@ -6,15 +6,20 @@ import { z } from "zod";
  */
 export const SYNC_ENTITIES = [
   "profile_preferences",
+  "custom_sports",
+  "strength_exercises",
   "user_sports",
+  "goals",
   "calendar_periods",
   "rest_rules",
   "planned_sessions",
+  "activities",
 ] as const;
 export type SyncEntity = (typeof SYNC_ENTITIES)[number];
 
 export const MAX_CHANGES_PER_BATCH = 50;
-const MAX_PAYLOAD_BYTES = 16_384;
+/** Enough for an activity with many splits, sets and notes. */
+const MAX_PAYLOAD_CHARACTERS = 32_768;
 
 /** There is one set of preferences per account, so its record needs no id of its own. */
 export const PREFERENCES_RECORD_ID = "me";
@@ -34,7 +39,7 @@ export const clientChangeSchema = z
     recordId: z.string().min(1).max(64),
     payload: z
       .record(z.string().max(64), z.unknown())
-      .refine((value) => JSON.stringify(value).length <= MAX_PAYLOAD_BYTES, "payload too large"),
+      .refine((value) => JSON.stringify(value).length <= MAX_PAYLOAD_CHARACTERS, "payload too large"),
     clientUpdatedAt: z.iso.datetime({ offset: true }),
   })
   .strict();

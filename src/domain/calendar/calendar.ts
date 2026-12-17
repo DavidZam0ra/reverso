@@ -1,6 +1,10 @@
+import type { Activity } from "../activities/activity";
+import type { StrengthExercise } from "../activities/strength-exercise";
+import type { Goal } from "../goals/goal";
 import type { CalendarPeriod, RestRule } from "../sessions/exempt-days";
 import type { OutcomeOverride } from "../sessions/session-status";
 import type { LocalDate } from "../shared/local-date";
+import type { CustomSport } from "../sports/custom-sport";
 
 export const PERIOD_KINDS = ["vacation", "travel", "unavailable", "other"] as const;
 export type PeriodKind = (typeof PERIOD_KINDS)[number];
@@ -39,18 +43,6 @@ export interface PlannedSession {
   readonly outcomeReasonCategory: OutcomeReason | null;
 }
 
-/** What the calendar needs of an activity; the session screen loads the rest. */
-export interface CalendarActivity {
-  readonly id: string;
-  readonly plannedSessionId: string | null;
-  readonly localDate: LocalDate;
-  readonly sportId: string;
-  readonly title: string | null;
-  readonly durationS: number | null;
-  readonly distanceM: number | null;
-  readonly reps: number | null;
-}
-
 export interface TimeAway extends CalendarPeriod {
   readonly id: string;
   readonly kind: PeriodKind;
@@ -62,9 +54,23 @@ export interface RestDays extends RestRule {
   readonly kind: RestKind;
 }
 
+/** Everything the device needs to plan and record without coverage. */
 export interface CalendarData {
   readonly sessions: readonly PlannedSession[];
-  readonly activities: readonly CalendarActivity[];
+  readonly activities: readonly Activity[];
   readonly periods: readonly TimeAway[];
   readonly restDays: readonly RestDays[];
+  readonly goals: readonly Goal[];
+  readonly customSports: readonly CustomSport[];
+  readonly customExercises: readonly StrengthExercise[];
 }
+
+export const EMPTY_CALENDAR: CalendarData = {
+  sessions: [],
+  activities: [],
+  periods: [],
+  restDays: [],
+  goals: [],
+  customSports: [],
+  customExercises: [],
+};

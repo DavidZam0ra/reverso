@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LocalDate } from "../shared/local-date";
-import type { CalendarActivity, CalendarData, PlannedSession } from "./calendar";
+import { type Activity, emptyActivity } from "../activities/activity";
+import type { CalendarData, PlannedSession } from "./calendar";
 import { buildCalendarDays, summarizeDays } from "./calendar-days";
 
 const day = (text: string) => text as LocalDate;
@@ -23,15 +24,9 @@ const planned = (id: string, localDate: string, extra: Partial<PlannedSession> =
   outcomeReasonCategory: null,
   ...extra,
 });
-const activity = (id: string, localDate: string, extra: Partial<CalendarActivity> = {}): CalendarActivity => ({
+const activity = (id: string, localDate: string, extra: Partial<Activity> = {}): Activity => ({
   id,
-  localDate: day(localDate),
-  sportId: "run",
-  plannedSessionId: null,
-  title: null,
-  durationS: null,
-  distanceM: null,
-  reps: null,
+  ...emptyActivity({ localDate: day(localDate), sportId: "run", timezone: "Europe/Madrid", source: "manual" }),
   ...extra,
 });
 const build = (data: Partial<CalendarData>) =>
@@ -63,9 +58,10 @@ describe("buildCalendarDays", () => {
   });
 
   it("compares the repetitions of the plan with the real ones", () => {
+    const split = { distanceM: 1000, durationS: 285, avgHr: null };
     const block = { label: null, reps: 5, distanceM: 1000, durationS: null, paceSPerKm: null, restS: null };
     const sessions = [planned("a", "2026-12-14", { blocks: [block] })];
-    const activities = [activity("x", "2026-12-14", { plannedSessionId: "a", reps: 4 })];
+    const activities = [activity("x", "2026-12-14", { plannedSessionId: "a", blocks: [{ label: null, restS: 90, reps: Array(4).fill(split) }] })];
     expect(statusesOf({ sessions, activities })).toEqual([["a", "partial"]]);
   });
 

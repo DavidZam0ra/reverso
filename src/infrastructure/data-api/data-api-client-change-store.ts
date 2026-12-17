@@ -18,14 +18,14 @@ function toRow(change: SyncableChange) {
     return { ...base, sport_id: change.sportId, is_primary: change.isPrimary, is_removed: change.isRemoved };
   }
   const { recordId, record } = change;
-  return { ...base, record_id: recordId, is_removed: record === null, record: record && toColumns(record) };
+  return { ...base, record_id: recordId, is_removed: record === null, record: record && toColumns(change.entity, record) };
 }
 
-/** targetPaceSPerKm becomes target_pace_s_per_km. The blocks of a plan live in one jsonb column. */
-function toColumns(record: object): Record<string, unknown> {
+/** targetPaceSPerKm becomes target_pace_s_per_km. The blocks of a plan live in one jsonb column; those of an activity, in tables. */
+function toColumns(entity: SyncableChange["entity"], record: object): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(record).map(([key, value]) => [
-      key === "blocks" ? "structure" : key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`),
+      entity === "planned_sessions" && key === "blocks" ? "structure" : key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`),
       value,
     ]),
   );

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { CalendarData } from "@/domain/calendar/calendar";
+import { EMPTY_CALENDAR as empty } from "@/domain/calendar/calendar";
 import { applyCalendarEdit, type CalendarEdit } from "./calendar-edits";
 
-const empty: CalendarData = { sessions: [], activities: [], periods: [], restDays: [] };
 const trip = { startDate: "2026-12-20", endDate: "2026-12-24", kind: "travel", label: "Madrid" };
 const edit = (recordId: string, payload: Record<string, unknown>, op: CalendarEdit["op"] = "upsert"): CalendarEdit => ({
   entity: "calendar_periods",
@@ -20,6 +19,13 @@ describe("applyCalendarEdit", () => {
       ["b", "Madrid"],
     ]);
     expect(applyCalendarEdit(renamed, edit("a", {}, "delete")).periods.map(({ id }) => id)).toEqual(["b"]);
+  });
+
+  it("keeps the name of a removed sport", () => {
+    const sport = { ...edit("a", { name: "Kitesurf", family: "water", template: "basic" }), entity: "custom_sports" as const };
+    const added = applyCalendarEdit(empty, sport);
+    expect(added.customSports).toEqual([{ id: "a", name: "Kitesurf", family: "water", template: "basic", isActive: true }]);
+    expect(applyCalendarEdit(added, { ...sport, op: "delete" }).customSports).toMatchObject([{ name: "Kitesurf", isActive: false }]);
   });
 
   it("changes nothing the second time", () => {

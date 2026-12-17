@@ -1,7 +1,8 @@
+import { type Activity, countReps } from "../activities/activity";
 import { isExemptDay } from "../sessions/exempt-days";
 import { deriveSessionStatus, type SessionStatus } from "../sessions/session-status";
 import type { LocalDate } from "../shared/local-date";
-import type { CalendarActivity, CalendarData, PlannedBlock, PlannedSession, RestDays, TimeAway } from "./calendar";
+import type { CalendarData, PlannedBlock, PlannedSession, RestDays, TimeAway } from "./calendar";
 import { type DateRange, daysOf } from "./calendar-range";
 
 /** One line of a day: a plan with what was done of it, or something done without a plan. */
@@ -9,7 +10,7 @@ export interface SessionView {
   /** Id of the plan, or of the activity when there was none. */
   readonly id: string;
   readonly planned: PlannedSession | null;
-  readonly activities: readonly CalendarActivity[];
+  readonly activities: readonly Activity[];
   readonly sportId: string;
   readonly status: SessionStatus;
   /** Missed while away or on a rest day: it does not count against the plan. */
@@ -23,14 +24,16 @@ export interface DayView {
   readonly restDays: readonly RestDays[];
 }
 
-/** Total repetitions of the plan, or null when it has none. */
+/** Total repetitions of the plan, or null when it has none. One alone is a stretch, not a series: see countReps. */
 export function countPlannedReps(blocks: readonly PlannedBlock[]): number | null {
-  const reps = blocks.reduce((total, block) => total + (block.reps ?? 0), 0);
+  const reps = blocks.reduce((total, block) => total + (block.reps !== null && block.reps > 1 ? block.reps : 0), 0);
   return reps > 0 ? reps : null;
 }
 
 /** Puts plan and reality together, day by day. Sessions stay on the day they were planned for. */
-export function buildCalendarDays(data: CalendarData, range: DateRange, today: LocalDate): DayView[] {
+export function buildCalendarDays(
+  data: Pick<CalendarData, "sessions" | "activities" | "periods" | "restDays">,
+  range: DateRange, today: LocalDate): DayView[] {
   const { sessions, activities, periods, restDays } = data;
   const plannedIds = new Set(sessions.map(({ id }) => id));
   const linked = Map.groupBy(
@@ -49,7 +52,8 @@ export function buildCalendarDays(data: CalendarData, range: DateRange, today: L
     const planned = (plannedByDay.get(date) ?? []).map((session): SessionView => {
       const done = linked.get(session.id) ?? [];
       const facts = { ...session, targetReps: countPlannedReps(session.blocks) };
-      const status = deriveSessionStatus({ planned: facts, activities: done }, today);
+      const reality = done.map((activity) => ({ ...activity, reps: countReps(activity.blocks) }));
+      const status = deriveSessionStatus({ planned: facts, activities: reality }, today);
       const isExcused = status === "missed" && isExempt;
       return { id: session.id, planned: session, activities: done, sportId: session.sportId, status, isExcused };
     });
