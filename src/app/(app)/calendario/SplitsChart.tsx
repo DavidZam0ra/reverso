@@ -2,7 +2,7 @@ import type { ActivityBlock } from "@/domain/activities/activity";
 import { formatDuration } from "@/domain/metrics/duration";
 import { summarizeSplits, type Split } from "@/domain/metrics/splits";
 import type { SportFamily } from "@/domain/sports/sport-family";
-import { describeActivityBlock, formatNumber, formatPaceOf } from "./format";
+import { describeActivityBlock, formatNumber, formatPaceOf } from "../_training/format";
 
 const WIDTH = 320;
 const HEIGHT = 120;

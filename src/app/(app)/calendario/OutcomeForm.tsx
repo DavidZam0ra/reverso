@@ -6,7 +6,7 @@ import { OUTCOME_OVERRIDES, type OutcomeOverride } from "@/domain/sessions/sessi
 import { Button } from "@/ui/Button";
 import { SelectField } from "@/ui/SelectField";
 import { TextArea } from "@/ui/TextArea";
-import { REASON_LABEL, STATUS_LABEL } from "./format";
+import { REASON_LABEL, STATUS_LABEL } from "../_training/format";
 
 type Outcome = Pick<PlannedSession, "outcomeOverride" | "outcomeReason" | "outcomeReasonCategory">;
 

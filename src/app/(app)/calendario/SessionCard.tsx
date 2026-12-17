@@ -7,9 +7,9 @@ import type { SportFamily } from "@/domain/sports/sport-family";
 import { Button } from "@/ui/Button";
 import { FAMILY_STYLE } from "@/ui/sport-family-styles";
 import { ActivityDetail } from "./ActivityDetail";
-import { describeBlock, formatLongDay, REASON_LABEL } from "./format";
+import { describeBlock, formatLongDay, REASON_LABEL } from "../_training/format";
 import { describePlan, describeSession, StatusTag } from "./SessionSummary";
-import type { SportBook } from "./sports";
+import type { SportBook } from "../_training/sports";
 
 interface PlanActionsProps {
   onOutcome: () => void;

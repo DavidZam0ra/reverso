@@ -7,8 +7,8 @@ import { formatDuration } from "@/domain/metrics/duration";
 import { Button } from "@/ui/Button";
 import { FileButton } from "@/ui/FileButton";
 import type { ActivityBase } from "./activity-draft";
-import { formatDistance, formatShortDay } from "./format";
-import type { SportBook } from "./sports";
+import { formatDistance, formatShortDay } from "../_training/format";
+import type { SportBook } from "../_training/sports";
 
 interface FileImportProps {
   timeZone: string;

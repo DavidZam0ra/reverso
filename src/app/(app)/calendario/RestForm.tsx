@@ -7,7 +7,7 @@ import { isoWeekday, type LocalDate, parseLocalDate } from "@/domain/shared/loca
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
 import { SegmentedControl } from "@/ui/SegmentedControl";
-import { REST_LABEL, WEEKDAY_NAMES, WEEKDAYS } from "./format";
+import { REST_LABEL, WEEKDAY_NAMES, WEEKDAYS } from "../_training/format";
 
 interface RestFormProps {
   rest: RestDays | null;

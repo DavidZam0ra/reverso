@@ -4,9 +4,9 @@ import type { LocalDate } from "@/domain/shared/local-date";
 import { Button } from "@/ui/Button";
 import { Icon } from "@/ui/Icon";
 import { FAMILY_STYLE } from "@/ui/sport-family-styles";
-import { formatLongDay, PERIOD_LABEL, REST_LABEL } from "./format";
+import { formatLongDay, PERIOD_LABEL, REST_LABEL } from "../_training/format";
 import { describeSession, StatusTag } from "./SessionSummary";
-import type { SportBook } from "./sports";
+import type { SportBook } from "../_training/sports";
 
 interface DayDetailProps {
   day: DayView;

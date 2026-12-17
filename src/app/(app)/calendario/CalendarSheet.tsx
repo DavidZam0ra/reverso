@@ -12,14 +12,14 @@ import { ActivityForm } from "./ActivityForm";
 import { activityEdits, type Commit, removal, removeRecord, saveRecord, upsert, withoutMissed } from "./calendar-commits";
 import { CaptureSheet } from "./CaptureSheet";
 import { FileImport } from "./FileImport";
-import { formatShortDay } from "./format";
+import { formatShortDay } from "../_training/format";
 import { MoveForm } from "./MoveForm";
 import { OutcomeForm } from "./OutcomeForm";
 import { PeriodForm } from "./PeriodForm";
 import { RestForm } from "./RestForm";
 import { SessionCard } from "./SessionCard";
 import { SessionForm } from "./SessionForm";
-import type { SportBook } from "./sports";
+import type { SportBook } from "../_training/sports";
 
 /** What is open. Without an id, it adds something new to the chosen day. */
 export type Sheet =

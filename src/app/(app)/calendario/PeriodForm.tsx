@@ -7,7 +7,7 @@ import type { LocalDate } from "@/domain/shared/local-date";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
 import { SelectField } from "@/ui/SelectField";
-import { PERIOD_LABEL } from "./format";
+import { PERIOD_LABEL } from "../_training/format";
 
 interface PeriodFormProps {
   period: TimeAway | null;

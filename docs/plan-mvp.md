@@ -53,7 +53,7 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 - [ ] Importar historial desde el archivo de exportación de Strava/Garmin (zip con .fit/.gpx/.csv), sin duplicados.
 
-- [ ] Reportes por semana, mes y 6 meses: volumen por deporte, cumplimiento del plan, motivos de las no hechas, carga semanal.
+- [x] Reportes por semana, mes, 6 meses y año: evolución del ritmo, horas frente al periodo anterior, mejores marcas, volumen por deporte, cumplimiento del plan, motivos de las no hechas, carga semanal.
 - [ ] Deportes personalizados y elección de deportes principales.
 - [ ] Progresión de cargas en fuerza.
 

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { addDays, parseLocalDate, type LocalDate } from "@/domain/shared/local-date";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
-import { formatShortDay } from "./format";
+import { formatShortDay } from "../_training/format";
 
 const DAYS_PER_WEEK = 7;
 

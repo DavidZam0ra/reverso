@@ -22,8 +22,8 @@ import {
 } from "./activity-draft";
 import { DraftError } from "./session-draft";
 import { SplitsEditor } from "./SplitsEditor";
-import { SportSelect } from "./SportSelect";
-import type { SportBook } from "./sports";
+import { SportSelect } from "../_training/SportSelect";
+import type { SportBook } from "../_training/sports";
 import { StrengthEditor } from "./StrengthEditor";
 
 interface ActivityFormProps {

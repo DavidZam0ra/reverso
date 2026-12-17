@@ -4,7 +4,7 @@ import { formatDuration, parseDuration } from "@/domain/metrics/duration";
 import { convertPace, formatPace, parsePace } from "@/domain/metrics/pace";
 import type { LocalDate } from "@/domain/shared/local-date";
 import type { SportFamily } from "@/domain/sports/sport-family";
-import { paceUnitOf } from "./format";
+import { paceUnitOf } from "../_training/format";
 
 /** The form as the user types it: plain text, so "8,5" or "45" are not lost while typing. */
 export type BlockDraft = Readonly<Record<"label" | "reps" | "distance" | "duration" | "pace" | "rest", string>>;

@@ -9,11 +9,11 @@ import { FAMILY_STYLE } from "@/ui/sport-family-styles";
 import { ActivityForm } from "./ActivityForm";
 import type { Commit } from "./calendar-commits";
 import { type CaptureItem, dayOf, itemEdits, sportIdOf, toCaptureItems, withSport } from "./capture-items";
-import { describeActivityBlock, describeBlock, describeSet, formatDistance, formatLongDay, REASON_LABEL } from "./format";
+import { describeActivityBlock, describeBlock, describeSet, formatDistance, formatLongDay, REASON_LABEL } from "../_training/format";
 import { SessionForm } from "./SessionForm";
 import { describePlan } from "./SessionSummary";
-import type { SportBook, SportOption } from "./sports";
-import { SportSelect } from "./SportSelect";
+import type { SportBook, SportOption } from "../_training/sports";
+import { SportSelect } from "../_training/SportSelect";
 
 interface ReviewData {
   data: CalendarData;

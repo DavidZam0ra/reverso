@@ -3,7 +3,7 @@ import type { SessionView } from "@/domain/calendar/calendar-days";
 import { formatDuration } from "@/domain/metrics/duration";
 import type { SportFamily } from "@/domain/sports/sport-family";
 import { Badge } from "@/ui/Badge";
-import { describeBlock, formatDistance, formatPaceOf, STATUS_LABEL } from "./format";
+import { describeBlock, formatDistance, formatPaceOf, STATUS_LABEL } from "../_training/format";
 
 const sumIfAny = (amounts: readonly (number | null)[]) => {
   const known = amounts.filter((amount) => amount !== null);

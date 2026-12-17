@@ -6,9 +6,9 @@ import { formatDuration } from "@/domain/metrics/duration";
 import { calculatePace } from "@/domain/metrics/pace";
 import { summarizeSplits } from "@/domain/metrics/splits";
 import { Tile } from "@/ui/Tile";
-import { describeActivityBlock, describeSet, formatDistance, formatNumber, formatPaceOf, formatSpeed } from "./format";
+import { describeActivityBlock, describeSet, formatDistance, formatNumber, formatPaceOf, formatSpeed } from "../_training/format";
 import { SplitsChart } from "./SplitsChart";
-import type { SportOption } from "./sports";
+import type { SportOption } from "../_training/sports";
 
 interface ActivityDetailProps {
   activity: Activity;

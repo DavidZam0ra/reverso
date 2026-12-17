@@ -10,8 +10,8 @@ import { Field } from "@/ui/Field";
 import { TextArea } from "@/ui/TextArea";
 import { BlocksEditor } from "./BlocksEditor";
 import { DraftError, emptyDraft, readDraft, toDraft, type SessionDraft } from "./session-draft";
-import { SportSelect } from "./SportSelect";
-import type { SportBook } from "./sports";
+import { SportSelect } from "../_training/SportSelect";
+import type { SportBook } from "../_training/sports";
 
 interface SessionFormProps {
   /** Null to plan a new one. */

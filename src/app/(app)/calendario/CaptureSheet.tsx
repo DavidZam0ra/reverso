@@ -13,8 +13,8 @@ import { Skeleton } from "@/ui/states";
 import { TextArea } from "@/ui/TextArea";
 import type { Commit } from "./calendar-commits";
 import { CaptureReview } from "./CaptureReview";
-import { formatShortDay } from "./format";
-import type { SportBook } from "./sports";
+import { formatShortDay } from "../_training/format";
+import type { SportBook } from "../_training/sports";
 
 const PROBLEM_TEXT: Record<CaptureProblem, string> = {
   offline: "Sin conexión. La nota está guardada en este móvil: ábrela cuando vuelva y la leeré.",

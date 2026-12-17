@@ -1,7 +1,7 @@
 import type { DayView } from "@/domain/calendar/calendar-days";
 import { Chip } from "@/ui/Chip";
-import { formatLongDay, PERIOD_LABEL, REST_LABEL, REST_SHORT_LABEL, STATUS_LABEL, STATUS_VARIANT } from "./format";
-import type { SportBook } from "./sports";
+import { formatLongDay, PERIOD_LABEL, REST_LABEL, REST_SHORT_LABEL, STATUS_LABEL, STATUS_VARIANT } from "../_training/format";
+import type { SportBook } from "../_training/sports";
 
 const MAX_CHIPS = 2;
 
