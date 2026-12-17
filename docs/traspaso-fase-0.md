@@ -1,17 +1,31 @@
-# Traspaso: Fase 0 a medias (16/12/2026)
+# Traspaso: Fase 0 (17/12/2026)
 
-Estado al cambiar de ordenador. El equipo de empresa no permite instalar Docker ni la AWS CLI, así que la Fase 0 sigue en otro equipo.
+El código de la Fase 0 está hecho en la rama `feat/phase-0-backend`, sin push. Lo que queda depende de David: `docs/pendiente-david.md`.
 
-## Hecho (en `main`)
+## Cómo funciona lo último
 
-| Paso del plan | Estado | Notas |
+- **Perfil** (`src/app/(app)/perfil/`): deportes y preferencias se guardan primero en el móvil (`saveChange`) y se suben por `/api/sync`. `useLocalEdits` enseña los cambios aunque no haya cobertura.
+- **Sincronización**: `POST /api/sync` → `applyClientChanges` (valida cada cambio por separado) → función SQL `apply_client_changes` (`security invoker`, gana la última edición). El dueño sale de la sesión. `accountId` solo evita que, en un móvil compartido, otra persona suba los cambios de quien lo usó antes.
+- **Añadir una entidad a la sincronización**: `SYNC_ENTITIES`, su esquema en `apply-client-changes.ts`, su tipo en el puerto `ClientChangeStore`, `toRow` y una migración nueva con la función.
+- **Quitar un deporte** pone `deleted_at`; no se borra la fila. Sin esa marca, un cambio antiguo de otro dispositivo lo traería de vuelta.
+- **Exportar**: `GET /api/me/export`, en JSON y por páginas. Un test compara `PERSONAL_TABLES` con el esquema: si añades una tabla con datos del usuario, falla hasta que la incluyas.
+- **Borrar la cuenta**: pide la contraseña (o escribir BORRAR si solo entra con Google) y borra en cascada.
+- **Google**: el botón aparece solo cuando `/auth/methods` del backend lo incluye. La respuesta de Google llega a `/` y `proxy.ts` la manda a `/api/auth/google`. Probado con respuestas simuladas, **no con Google de verdad**.
+
+## Al configurar Google, comprobar
+
+1. Entrar con una cuenta nueva, cancelar a medias y volver a entrar.
+2. Entrar con Google usando un email que ya tiene cuenta con contraseña, confirmada y sin confirmar. Si la cuenta estaba sin confirmar, la contraseña antigua no debe seguir sirviendo: podría haberla creado otra persona.
+3. Borrar una cuenta que solo entra con Google.
+
+## Tests
+
+| Qué | Comando | Necesita |
 |---|---|---|
-| 1 Base | ✅ | Next.js 16.5 + TS estricto + ESLint + Vitest + Playwright. `amplify.jsonc` escrito a mano (sin `aws amplifygen3 local init`, porque no había CLI). Cabeceras de seguridad en `next.config.ts`, CSP con nonce en `src/proxy.ts`. |
-| 5 Diseño | ✅ | Tokens Pista en `src/ui/tokens.css`, componentes base en `src/ui/`. Test de contraste que lee `tokens.css`. Muestra en `/ui` (solo dev). |
-| 8 PWA | ◐ | Hecho el cliente: outbox IndexedDB (`src/client/offline/`), contrato Zod (`src/application/sync/client-change.ts`), `public/sw.js`, manifest, iconos provisionales. **Falta** el servidor de `/api/sync`. |
-| 9 Keep-alive | ✅ | `POST /api/cron/keepalive` + `.github/workflows/keepalive.yml` (se salta mientras no haya `PRODUCTION_APP_URL` y `CRON_SECRET`). |
-| 10 CI | ✅ | `.github/workflows/ci.yml`. El despliegue solo corre con la variable del repo `AMPLIFY_DEPLOY_ENABLED=true`. Workflows sin validar con actionlint. |
-| 2, 3, 4, 6, 7, 11 | ⏳ | Necesitan la AWS CLI y Docker. |
+| Unitarios | `npm test` | Nada |
+| Permisos de la BD y sincronización | `npm run test:rls` | `aws amplifygen3 local run` |
+| Cuenta y perfil | `E2E_BASE_URL=http://localhost:3000 npx playwright test account profile --workers=1` | Lo anterior y `npm run dev` |
+| Resto de navegador | `npm run test:e2e` | Nada; los de cuenta se saltan sin backend |
 
 ## Decisiones tomadas (no volver a preguntar)
 
@@ -35,80 +49,6 @@ Estado al cambiar de ordenador. El equipo de empresa no permite instalar Docker 
 
 ## Pendiente de comprobar
 
-- ~~Si `amplify_admin` puede hacer `SET ROLE authenticated`~~: no puede (ADR 0001).
 - Si el `SELECT 1` diario evita la pausa de 7 días.
-- ~~Vitest falla con `Cannot read properties of undefined (reading 'config')`~~: pasa cuando la ruta de trabajo empieza por `d:` en minúscula. Con `D:\reverso` funciona.
-- `docs/contexto.md` está desactualizado en dos puntos: Amplify sí tiene tareas programadas (Lambda + EventBridge), y Blurt **no** tiene cola offline en IndexedDB (solo un aviso de "sin conexión"; la cola de Reverso se hizo desde cero).
-
-## Lo que necesita David
-
-1. AWS CLI v2 (última) + `aws login`; Docker Desktop o Finch; `aws agent-toolkit add-skill --skill-name aws-amplify`.
-2. App de Amplify en `eu-north-1` (la crea Claude con `aws amplifygen3 create`). La cuenta de AWS de David solo admite esa región.
-3. Cliente OAuth de Google con las redirect URIs que dé Claude.
-4. Rol IAM con OIDC para GitHub Actions → secreto `AWS_DEPLOY_ROLE_ARN`; variable `AMPLIFY_DEPLOY_ENABLED=true`.
-5. `CRON_SECRET` (≥ 32 caracteres) en Amplify y en GitHub, más `PRODUCTION_APP_URL`.
-6. Versión (y texto o URL) de la política de privacidad.
-
-## Siguientes pasos, en orden
-
-1. `aws amplifygen3 local init --type fullstack` sobre el repo existente (revisar qué cambia en `amplify.jsonc` y `package.json`).
-2. Spike de RLS + ADR `docs/adr/0001-acceso-datos-rls.md`.
-3. Migración inicial con los 10 cambios al esquema del plan + tests de RLS (A no ve datos de B).
-4. Seed: ≥ 50 deportes con `fit_sport`/`fit_sub_sport` verificados en el FIT SDK, ejercicios de fuerza y plan `free`.
-5. Auth con consentimiento obligatorio (puerta en `proxy.ts`), perfil, exportar, borrar cuenta.
-6. `/api/sync` en el servidor (Zod por entidad, dueño desde la sesión, anti-IDOR). Al cerrar sesión: `CLEAR_USER_CACHE` al service worker y vaciar el outbox.
-7. Revisión de seguridad (`reverso-security`, `/security-review`, Semgrep, `npm audit`) y push.
-
-
-## Plan aprobado: Estructura de carpetas
-
-```
-migrations/                     SQL versionado (Amplify lo exige en la raíz)
-amplify.jsonc
-src/
-  domain/                       sin Next, Drizzle ni Amplify
-    shared/                     Id, LocalDate, errores de dominio
-    account/                    Profile, Consent (versión vigente), reglas de alta
-    sports/                     Sport, familia → color, plantillas
-    (Fase 1: sessions/, activities/, capture/, metrics/ Pace, Duration)
-  application/
-    ports/                      ProfileRepository, ConsentRepository, SportCatalog,
-                                AccountEraser, DataExporter, AuthSession, Clock
-    account/                    CompleteSignup, GetProfile, UpdatePreferences,
-                                SetUserSports, ExportMyData, DeleteMyAccount
-    sync/                       ApplyClientChanges (idempotente, anti-IDOR)
-  infrastructure/
-    db/                         client.ts (pool + withUserTx), schema/*.ts (Drizzle), repos/
-    auth/                       amplify-auth.adapter.ts (createServerAuth)
-    (Fase 1: llm/, transcription/, garmin/, fit-parser/)
-  app/                          Next.js App Router
-    (auth)/registro, (auth)/entrar
-    (app)/calendario, perfil, …
-    api/cron/keepalive/route.ts, api/sync/route.ts, api/me/export/route.ts
-    composition.ts              único sitio que conecta casos de uso con adaptadores
-  ui/                           tokens.css + Nav, Card, Chip, Tile, Badge, Button
-  client/                       solo navegador: offline/ (outbox IndexedDB, sync), sw-register
-public/                         manifest.webmanifest, iconos, sw.js
-e2e/                            Playwright
-.github/workflows/              ci.yml, deploy.yml, keepalive.yml
-docs/adr/                       decisiones (0001 acceso a datos y RLS)
-```
-
-## Plan aprobado: Migración inicial (`migrations/2026121…_initial_schema.sql`)
-
-Todas las tablas de `docs/modelo-datos.md` + RLS + `can_access_athlete`. Cambios que propongo al esquema:
-
-1. **IDs de usuario como `text`** (`athlete_id`, `user_id`, `owner_user_id`, `created_by_user_id`) con `references auth."user"(id) on delete cascade`. Motivo: `auth.uid()` es `text` y así el borrado de cuenta es una cascada real. Las entidades siguen con `uuid` (generado en el cliente).
-2. **Tablas en un esquema propio `app`**, no en `public` (si el spike obliga a usar la Data API, van a `public`). Motivo: la Data API expone `public` con la clave publicable; si no la usamos, sacar las tablas de ahí elimina una superficie de ataque entera. RLS se activa y se fuerza (`force row level security`) a mano en cada tabla.
-3. **`integration_accounts` y los contadores internos en esquema `private`**, sin `grant` a `authenticated`. Motivo: tokens cifrados fuera de cualquier API.
-4. **`can_access_athlete(p_athlete_id text, p_mode text, p_table text)`**: `security definer`, `stable`, `search_path` fijo. Se añade el parámetro de tabla porque el pseudocódigo usa `<tabla>` (el coach solo escribe `planned_sessions`). La rama de equipos queda escrita y sin uso.
-5. **`created_at`/`updated_at` en todas las tablas** (faltan en bloques, reps, series, periodos, reglas, consentimientos) + trigger genérico `set_updated_at`. Motivo: convención del propio documento y "gana la última edición" en la sincronización offline.
-6. **Sin las vistas `session_outcomes` y `goal_progress` en esta migración.** Motivo: CLAUDE.md pone esas reglas en `domain/` como funciones puras con tests; tenerlas además en SQL duplica la regla. Se decide en Fase 1/3 si hace falta una vista para reportes.
-7. **Tablas nuevas**: `private.rate_limits` (ventana fija por usuario/IP, lo pide la skill de seguridad) y `private.ai_budget` (tope de gasto global mensual, el kill switch de `contexto.md` §8b).
-8. **`capture_entries`**: `status` añade `processing` y `failed`; `parsed` puede ser nulo (nota pendiente offline); `error`, `local_date` y `timezone`. Motivo: `contexto.md` §5d ("pendiente de procesar").
-9. **`CHECK` de rangos** (RPE y sensaciones 1–10, distancias/tiempos ≥ 0 con máximo, notas ≤ 2.000, transcripción ≤ 10.000) y **únicos**: `consents (user_id, kind, version)`, `sports (slug) where owner_user_id is null`, `sports (owner_user_id, slug)`.
-10. **Índices** `(athlete_id, local_date) where deleted_at is null` en `planned_sessions` y `activities`; FKs indexadas.
-
-Políticas: `select/insert/update/delete` por tabla con `using` + `with check` (la documentación avisa de que el `update` necesita los dos), basadas en `can_access_athlete`; tablas hijas (`activity_blocks`, `activity_reps`, `strength_sets`, `goal_milestones`) vía su padre. `sports`/`strength_exercises`: lectura de los del sistema + propios.
-
-Seed (migración de datos aparte): ≥ 50 deportes con familia, plantilla y `fit_sport`/`fit_sub_sport`; ~40 ejercicios de fuerza; plan `free` con cuotas en datos.
+- `docs/contexto.md` está desactualizado en dos puntos: Amplify sí tiene tareas programadas (Lambda + EventBridge), y Blurt **no** tiene cola offline en IndexedDB (la de Reverso se hizo desde cero).
+- Vitest puede fallar con `Cannot read properties of undefined (reading 'config')` si la ruta de trabajo empieza por `d:` en minúscula.

@@ -97,7 +97,8 @@ Space Grotesk (`font-ui`) para la interfaz. La utilidad `num` pone JetBrains Mon
 | `Page`, `ScreenHeader` | Ancho, línea superior, título y acción a la derecha. |
 | `Nav` | Inferior o lateral, según el ancho. |
 | `Button`, `ButtonLink`, `TextLink` | Primario (lima), secundario y peligro. `TextLink inline` solo dentro de una frase. |
-| `Field`, `PasswordField`, `Checkbox` | Etiqueta siempre visible; la contraseña se puede mostrar. |
+| `Field`, `PasswordField`, `SelectField`, `Checkbox` | Etiqueta siempre visible; la contraseña se puede mostrar. |
+| `ListRow`, `ListRowButton` | Fila de ajuste: nombre a la izquierda, valor a la derecha. Con flecha si abre algo. |
 | `Card`, `Tile` | Tarjeta de 14 px / cifra con etiqueta. |
 | `Chip` | **Hecha**: fondo de la familia. **Planificada**: borde discontinuo. **Cambiada**: fondo + punto `changed`. **No hecha**: gris y tachada. El estado se lee también con lector de pantalla. |
 | `Badge` | Cumplida (lima), En línea (lima suave), Un poco por debajo (amarillo suave). |

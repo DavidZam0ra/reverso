@@ -22,16 +22,18 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 ## Fase 0: base (primera sesión de trabajo)
 
-- [ ] Proyecto Next.js + TypeScript + Amplify (región UE), con CI y entornos preview/producción.
-- [ ] Auth: Google + email y contraseña (Better Auth de Amplify), tabla `profiles` y pantalla de registro con consentimiento obligatorio (`consents`).
-- [ ] Perfil: mis deportes, conexiones, preferencias, uso del coach, exportar datos, borrar cuenta, cerrar sesión.
-- [ ] PWA: manifest, service worker, caché del calendario y cola offline en IndexedDB con sincronización.
-- [ ] Migración inicial completa de `docs/modelo-datos.md` (todas las tablas, aunque algunas no se usen aún) + RLS + `can_access_athlete`.
-- [ ] Seed: catálogo de deportes (≥ 50) y ejercicios de fuerza básicos; plan `free`.
+- [x] Proyecto Next.js + TypeScript + Amplify (región UE), con CI.
+- [ ] Primer despliegue en preview y producción (depende de David: `docs/pendiente-david.md`).
+- [x] Auth con email y contraseña (Better Auth de Amplify), tabla `profiles` y consentimiento obligatorio (`consents`).
+- [ ] Auth con Google: el código está hecho y el botón oculto hasta tener credenciales. Falta probarlo con Google de verdad.
+- [x] Perfil: mis deportes, preferencias, uso del coach, exportar datos (JSON), borrar cuenta, cerrar sesión. Las conexiones salen como "Próximamente".
+- [x] PWA: manifest, service worker, caché del calendario y cola offline en IndexedDB con sincronización.
+- [x] Migración inicial completa de `docs/modelo-datos.md` (todas las tablas, aunque algunas no se usen aún) + RLS + `can_access_athlete`.
+- [x] Seed: catálogo de deportes (≥ 50) y ejercicios de fuerza básicos; plan `free`.
 - [x] Tailwind con los tokens de `docs/design.md`, componentes base, layout (4 pestañas abajo, lateral en escritorio) y estados vacío, cargando y error.
 - [x] Aspecto de Crear cuenta, Entrar, recuperación, consentimiento y Perfil (lo que ya funciona).
 - [x] Indicador de "pendiente de sincronizar" en el marco de la app.
-- [ ] Workflow de GitHub Actions: keep-alive diario contra `/api/cron/keepalive`.
+- [x] Workflow de GitHub Actions: keep-alive diario contra `/api/cron/keepalive` (se activa al poner sus dos secretos).
 
 ## Fase 1: calendario y registro (el núcleo)
 
@@ -43,7 +45,9 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 - [ ] Periodos (vacaciones, viajes) y reglas de descanso.
 - [ ] **Captura por voz o texto**: transcripción → extracción con LLM → pantalla "Lo que he entendido" → guardar. Reutilizar el patrón de Blurt.
 - [ ] Importar archivos .FIT/GPX.
-- [ ] Garmin (API Personal) + sincronización por cron; enlazar la actividad importada con la planificada del día.
+- [ ] Registrar y planificar sin cobertura: añadir esas entidades a `/api/sync` y a `apply_client_changes`.
+- [ ] Exportar también los entrenamientos en CSV.
+- [ ] Garmin (API Personal) + sincronización por cron; enlazar la actividad importada con la planificada del día. Al borrar la cuenta hay que revocar el acceso (`AmplifyAccountEraser`).
 
 ## Fase 2: reportes y deportes
 

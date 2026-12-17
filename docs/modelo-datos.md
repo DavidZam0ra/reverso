@@ -52,7 +52,7 @@ sports              (id, slug, name_es, name_en, icon,
                      extra_fields jsonb,                   -- p. ej. golf: [{key:'holes',type:'int'}]
                      owner_user_id?,                       -- null = deporte del sistema; si no, personalizado
                      is_active bool)
-user_sports         (user_id, sport_id, is_primary bool, color_override?, PRIMARY KEY (user_id, sport_id))
+user_sports         (user_id, sport_id, is_primary bool, color_override?, edited_at, deleted_at?, PRIMARY KEY (user_id, sport_id))
 strength_exercises  (id, slug, name_es, name_en, muscle_group?, owner_user_id?)                          -- catálogo ampliable
 ```
 
