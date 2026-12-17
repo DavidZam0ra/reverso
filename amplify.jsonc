@@ -1,7 +1,12 @@
 // Amplify Gen 3 project file. `aws amplifygen3 local run` rejects trailing commas.
-// Region: the app is created in eu-west-1 (Europe, Ireland) with the CLI; it is not set here.
+// `local init` rewrites this file and drops these comments.
+// Region: the app is created in eu-north-1 (Europe, Stockholm) with the CLI; it is not set here.
 {
   "name": "reverso",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
   "deploy": {
     "install": "npm ci",
     "build": "npx @aws-amplifygen3/adapter-nextjs",

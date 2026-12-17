@@ -51,3 +51,8 @@ amplify.local.json
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# amplify local database password and client secrets
+/.secrets/
+
+/amplify.local.json
