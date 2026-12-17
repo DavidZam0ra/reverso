@@ -21,6 +21,11 @@ export function calculatePace(
   return { seconds: (durationS * PACE_UNITS[unit]) / distanceM, unit };
 }
 
+/** The same speed read in another unit. Target paces are stored per km and shown per 100 m in swimming. */
+export function convertPace(pace: Pace, unit: PaceUnit): Pace {
+  return { seconds: (pace.seconds * PACE_UNITS[unit]) / PACE_UNITS[pace.unit], unit };
+}
+
 /** "4:48", without the unit, so the UI can style both apart. */
 export function formatPace(pace: Pace): string {
   return formatDuration(pace.seconds);

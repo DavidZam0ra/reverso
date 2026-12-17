@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePace, formatPace, parsePace, type PaceUnit } from "./pace";
+import { calculatePace, convertPace, formatPace, parsePace, type PaceUnit } from "./pace";
 
 function formatted(distanceM: number, durationS: number, unit: PaceUnit): string | null {
   const pace = calculatePace(distanceM, durationS, unit);
@@ -24,6 +24,26 @@ describe("calculatePace", () => {
     [Number.NaN, 2700],
   ])("has no pace for %s m and %s s", (distanceM, durationS) => {
     expect(calculatePace(distanceM, durationS, "km")).toBeNull();
+  });
+});
+
+describe("convertPace", () => {
+  it("shows a pace stored per km in the unit of swimming, and back", () => {
+    const perKm = { seconds: 980, unit: "km" } as const;
+    const per100m = convertPace(perKm, "100m");
+    expect(per100m).toEqual({ seconds: 98, unit: "100m" });
+    expect(formatPace(per100m)).toBe("1:38");
+    expect(convertPace(per100m, "km")).toEqual(perKm);
+  });
+
+  it("keeps the pace when the unit is the same", () => {
+    expect(convertPace({ seconds: 288, unit: "km" }, "km")).toEqual({ seconds: 288, unit: "km" });
+  });
+
+  it("keeps the fraction of a second and rounds only when shown", () => {
+    const per100m = convertPace({ seconds: 1199.6, unit: "km" }, "100m");
+    expect(per100m.seconds).toBeCloseTo(119.96, 10);
+    expect(formatPace(per100m)).toBe("2:00");
   });
 });
 
