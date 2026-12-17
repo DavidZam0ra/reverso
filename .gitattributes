@@ -1,0 +1,2 @@
+# Amplify records the checksum of each applied migration: line endings must not change.
+migrations/*.sql text eol=lf
