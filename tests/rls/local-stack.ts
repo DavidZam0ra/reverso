@@ -34,18 +34,24 @@ export async function createTestUser(): Promise<TestUser> {
   const password = randomBytes(24).toString("base64url");
   const headers = { apikey: LOCAL_PUBLISHABLE_KEY, "content-type": "application/json", origin: "http://localhost:3000" };
 
-  const signUp = await fetch(`${endpoint}/auth/sign-up/email`, {
+  const created = await auth.createUser({ name: "RLS test", email, password });
+  if (!created.data.user) throw new Error(`Could not create the test user: ${JSON.stringify(created.error)}`);
+  const { id } = created.data.user;
+  // Nobody reads this inbox, and only a confirmed email can sign in.
+  const { error } = await auth.updateUser({ userId: id, data: { emailVerified: true } });
+  if (error) throw new Error(`Could not confirm the test user: ${JSON.stringify(error)}`);
+
+  const signIn = await fetch(`${endpoint}/auth/sign-in/email`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ name: "RLS test", email, password }),
+    body: JSON.stringify({ email, password }),
   });
-  if (!signUp.ok) throw new Error(`Sign-up failed: ${signUp.status} ${await signUp.text()}`);
-  const { user } = z.object({ user: z.object({ id: z.string() }) }).parse(await signUp.json());
+  if (!signIn.ok) throw new Error(`Sign-in failed: ${signIn.status} ${await signIn.text()}`);
 
-  const cookie = signUp.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+  const cookie = signIn.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
   const response = await fetch(`${endpoint}/auth/token`, { headers: { ...headers, cookie } });
   const { token } = z.object({ token: z.string() }).parse(await response.json());
-  return { id: user.id, token };
+  return { id, token };
 }
 
 /** Deletes the account the way the app does, so the cascades are exercised too. */

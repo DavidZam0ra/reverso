@@ -1,0 +1,16 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.idle:empty {
+  display: none;
+}
+
+.error {
+  color: var(--changed);
+}
+
+.success {
+  color: var(--accent);
+}

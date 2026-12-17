@@ -17,7 +17,8 @@
       "appName": "Reverso",
       "emailAndPassword": {
         "enabled": true,
-        "minPasswordLength": 12
+        "minPasswordLength": 12,
+        "requireEmailVerification": true
       }
     }
   }

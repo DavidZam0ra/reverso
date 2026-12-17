@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContentSecurityPolicy, toOrigin } from "./content-security-policy";
+import { buildContentSecurityPolicy } from "./content-security-policy";
 
 describe("buildContentSecurityPolicy", () => {
   it("allows scripts only with the request nonce in production", () => {
@@ -19,25 +19,10 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).not.toContain("upgrade-insecure-requests");
   });
 
-  it("lets the browser reach the backend origin and nothing else", () => {
-    const csp = buildContentSecurityPolicy({
-      nonce: "abc",
-      isDevelopment: false,
-      backendOrigin: "https://backend.example.com",
-    });
+  it("lets the browser connect to the app only", () => {
+    const csp = buildContentSecurityPolicy({ nonce: "abc", isDevelopment: false });
 
-    expect(csp).toContain("connect-src 'self' https://backend.example.com;");
-  });
-});
-
-describe("toOrigin", () => {
-  it("strips the path from a URL", () => {
-    expect(toOrigin("https://backend.example.com/auth")).toBe("https://backend.example.com");
-  });
-
-  it("returns undefined for missing or invalid values", () => {
-    expect(toOrigin(undefined)).toBeUndefined();
-    expect(toOrigin("not a url")).toBeUndefined();
+    expect(csp).toContain("connect-src 'self';");
   });
 });
 

@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Its address carries the single-use token: the service worker must not keep it.
+      { source: "/restablecer", headers: [{ key: "X-Reverso-SW-Cache", value: "skip" }] },
       {
         source: "/sw.js",
         headers: [
