@@ -3,7 +3,7 @@ Vamos a empezar **Reverso**, una PWA mobile-first para llevar el control de los 
 - `CLAUDE.md`: principios, stack, arquitectura y convenciones.
 - `docs/contexto.md`: el producto completo y el porqué de cada decisión.
 - `docs/modelo-datos.md`: esquema PostgreSQL (ya preparado para equipos, aunque hoy no se usen).
-- `docs/diseno.md`: dirección visual "Pista" (tokens y componentes).
+- `docs/design.md`: dirección visual "Pista" (tokens de Tailwind, componentes y layout).
 - `docs/plan-mvp.md`: fases.
 
 **Antes de escribir código:**

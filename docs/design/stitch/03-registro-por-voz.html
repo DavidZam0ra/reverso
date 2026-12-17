@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro por Voz — Reverso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg': '#0D0F12',
+        'on-bg': '#F2F4F7',
+        'surface': '#171A1F',
+        'on-surface': '#F2F4F7',
+        'surface-2': '#23272E',
+        'on-surface-2': '#F2F4F7',
+        'nav': '#111418',
+        'on-nav': '#F2F4F7',
+        'border': '#252B34',
+        'border-strong': '#363D48',
+        'text': '#F2F4F7',
+        'text-muted': '#B0B8C5',
+        'accent': '#C8F53A',
+        'on-accent': '#0D0F12',
+        'accent-soft': '#2C3610',
+        'on-accent-soft': '#D9FA6B',
+        'warn': '#F2C94C',
+        'on-warn': '#0D0F12',
+        'warn-soft': '#33290D',
+        'on-warn-soft': '#F7D977',
+        'changed': '#FF5C7A',
+        'on-changed': '#0D0F12',
+        'danger': '#FF6B5E',
+        'on-danger': '#0D0F12',
+        'sport-run': '#C8F53A',
+        'sport-run-bg': '#2C3610',
+        'sport-water': '#3DD6F5',
+        'sport-water-bg': '#0F3440',
+        'sport-bike': '#FF8A3D',
+        'sport-bike-bg': '#3D2310',
+        'sport-strength': '#B9A3FF',
+        'sport-strength-bg': '#2A2245',
+        'sport-combat': '#FF6B5E',
+        'sport-combat-bg': '#3F1A17',
+        'sport-racket': '#F59BEA',
+        'sport-racket-bg': '#3A1736',
+        'sport-team': '#5FA8FF',
+        'sport-team-bg': '#14284A',
+        'sport-mind': '#7EE0B5',
+        'sport-mind-bg': '#123A2C',
+        'sport-mountain': '#C9CED6',
+        'sport-mountain-bg': '#2A2F37',
+      },
+      borderRadius: {
+        'chip': '4px',
+        'cell': '8px',
+        'seg': '10px',
+        'card': '14px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-eyebrow': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-xl': ['28px', { lineHeight: '32px', fontWeight: '700' }],
+        'mono-lg': ['22px', { lineHeight: '26px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-text font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-bg flex flex-col justify-between pb-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div>
+      <div class="px-lg pt-md">
+        <a href="../01-calendario-variante-a/CalendarioVarianteA.html" class="min-h-touch inline-flex items-center gap-xs text-text-muted font-headline text-body-md">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+          <span>Cancelar</span>
+        </a>
+      </div>
+
+      <header class="px-lg pb-md">
+        <p class="text-label-eyebrow uppercase text-accent font-headline">NUEVO ENTRENO</p>
+        <h1 class="font-headline text-display-lg uppercase text-text">REVISA Y GUARDA</h1>
+      </header>
+
+      <main class="px-lg flex flex-col gap-lg">
+        <!-- Voice Transcription -->
+        <section class="bg-surface border border-border rounded-card p-lg flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-sm">
+              <span class="w-2.5 h-2.5 rounded-pill bg-changed"></span>
+              <span class="text-body-sm text-text-muted font-mono tabular-nums">Nota de voz · 0:14</span>
+            </div>
+            <button type="button" aria-label="Volver a grabar" class="min-h-touch min-w-touch px-sm rounded-pill bg-surface-2 text-accent inline-flex items-center justify-center gap-xs text-label-sm font-bold">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+              <span>Repetir</span>
+            </button>
+          </div>
+          <p class="text-body-md text-text leading-relaxed">
+            &#34;Series cinco por mil a ritmo de diez K: cuatro cuarenta y nueve, cuatro cuarenta y cinco, cuatro cuarenta y cinco, cuatro cuarenta y uno y cuatro cincuenta y uno. Las dos últimas reventado.&#34;
+          </p>
+        </section>
+
+        <!-- Parsed Fields (44px+ editable rows) -->
+        <section class="flex flex-col gap-sm">
+          <h2 class="text-label-eyebrow uppercase text-accent font-headline">LO QUE HE ENTENDIDO</h2>
+          <div class="bg-surface border border-border rounded-card divide-y divide-border">
+            <button type="button" class="w-full min-h-touch px-lg py-sm flex items-center justify-between gap-md text-left hover:bg-surface-2">
+              <span class="text-body-sm text-text-muted">Deporte</span>
+              <span class="flex items-center gap-xs font-headline text-body-md font-bold text-text">
+                <span>Carrera · Series</span>
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+            <button type="button" class="w-full min-h-touch px-lg py-sm flex items-center justify-between gap-md text-left hover:bg-surface-2">
+              <span class="text-body-sm text-text-muted">Fecha</span>
+              <span class="flex items-center gap-xs font-headline text-body-md font-bold text-text">
+                <span>Lun 2 nov</span>
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+            <button type="button" class="w-full min-h-touch px-lg py-sm flex items-center justify-between gap-md text-left hover:bg-surface-2">
+              <span class="text-body-sm text-text-muted">Estructura</span>
+              <span class="flex items-center gap-xs font-mono text-body-md font-bold text-text tabular-nums">
+                <span>5 × 1000 m a ritmo 10K</span>
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+            <div class="px-lg py-md flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-body-sm text-text-muted">Parciales</span>
+                <span class="text-label-sm text-text-muted">Toca para ajustar</span>
+              </div>
+              <div class="flex flex-wrap gap-sm">
+                <button type="button" class="min-h-touch px-md rounded-cell bg-accent-soft border border-accent/50 font-mono text-mono-sm text-accent tabular-nums">4&#39;49&#34;</button>
+                <button type="button" class="min-h-touch px-md rounded-cell bg-accent-soft border border-accent/50 font-mono text-mono-sm text-accent tabular-nums">4&#39;45&#34;</button>
+                <button type="button" class="min-h-touch px-md rounded-cell bg-accent-soft border border-accent/50 font-mono text-mono-sm text-accent tabular-nums">4&#39;45&#34;</button>
+                <button type="button" class="min-h-touch px-md rounded-cell bg-accent-soft border border-accent/50 font-mono text-mono-sm text-accent tabular-nums">4&#39;41&#34;</button>
+                <button type="button" class="min-h-touch px-md rounded-cell bg-accent-soft border border-accent/50 font-mono text-mono-sm text-accent tabular-nums">4&#39;51&#34;</button>
+              </div>
+            </div>
+            <button type="button" class="w-full min-h-touch px-lg py-sm flex items-center justify-between gap-md text-left hover:bg-surface-2">
+              <span class="text-body-sm text-text-muted">Nota</span>
+              <span class="flex items-center gap-xs text-body-md font-bold text-text">
+                <span>Las dos últimas reventado</span>
+                <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="flex items-start gap-sm px-xs pt-xs text-text-muted">
+            <span class="material-symbols-outlined text-[18px] shrink-0 text-accent" aria-hidden="true">watch</span>
+            <p class="text-body-sm">Se une al entreno que llegó del Garmin a las 19:42. Toca cualquier dato para corregirlo.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Action Buttons -->
+    <footer class="px-lg pt-lg grid grid-cols-3 gap-md">
+      <button type="button" class="min-h-touch rounded-card bg-surface border border-border-strong text-text font-headline text-title-sm">
+        Editar
+      </button>
+      <a href="../02-ficha-sesion/FichaSesion.html" class="col-span-2 min-h-touch rounded-card bg-accent text-on-accent font-headline text-title-sm flex items-center justify-center">
+        Guardar entreno
+      </a>
+    </footer>
+  </div>
+
+
+</body></html>

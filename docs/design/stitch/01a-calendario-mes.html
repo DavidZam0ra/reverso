@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario Variante A — Reverso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg': '#0D0F12',
+        'on-bg': '#F2F4F7',
+        'surface': '#171A1F',
+        'on-surface': '#F2F4F7',
+        'surface-2': '#23272E',
+        'on-surface-2': '#F2F4F7',
+        'nav': '#111418',
+        'on-nav': '#F2F4F7',
+        'border': '#252B34',
+        'border-strong': '#363D48',
+        'text': '#F2F4F7',
+        'text-muted': '#B0B8C5',
+        'accent': '#C8F53A',
+        'on-accent': '#0D0F12',
+        'accent-soft': '#2C3610',
+        'on-accent-soft': '#D9FA6B',
+        'warn': '#F2C94C',
+        'on-warn': '#0D0F12',
+        'warn-soft': '#33290D',
+        'on-warn-soft': '#F7D977',
+        'changed': '#FF5C7A',
+        'on-changed': '#0D0F12',
+        'danger': '#FF6B5E',
+        'on-danger': '#0D0F12',
+        'sport-run': '#C8F53A',
+        'sport-run-bg': '#2C3610',
+        'sport-water': '#3DD6F5',
+        'sport-water-bg': '#0F3440',
+        'sport-bike': '#FF8A3D',
+        'sport-bike-bg': '#3D2310',
+        'sport-strength': '#B9A3FF',
+        'sport-strength-bg': '#2A2245',
+        'sport-combat': '#FF6B5E',
+        'sport-combat-bg': '#3F1A17',
+        'sport-racket': '#F59BEA',
+        'sport-racket-bg': '#3A1736',
+        'sport-team': '#5FA8FF',
+        'sport-team-bg': '#14284A',
+        'sport-mind': '#7EE0B5',
+        'sport-mind-bg': '#123A2C',
+        'sport-mountain': '#C9CED6',
+        'sport-mountain-bg': '#2A2F37',
+      },
+      borderRadius: {
+        'chip': '4px',
+        'cell': '8px',
+        'seg': '10px',
+        'card': '14px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-eyebrow': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-xl': ['28px', { lineHeight: '32px', fontWeight: '700' }],
+        'mono-lg': ['22px', { lineHeight: '26px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .travel-hatch {
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 3px, transparent 3px, transparent 8px);
+    }
+  </style>
+</head>
+<body class="bg-bg text-text font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-bg flex flex-col pb-[148px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="px-lg pt-lg pb-md flex items-center justify-between gap-sm">
+      <div>
+        <p class="text-label-eyebrow uppercase text-accent font-headline" data-design-text-token="label-eyebrow">TU MES</p>
+        <h1 class="font-headline text-display-lg uppercase text-text" data-design-text-token="display-lg">NOVIEMBRE</h1>
+      </div>
+      <div class="flex items-center gap-sm">
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" role="tablist" aria-label="Vista de calendario" class="inline-flex items-center p-xs rounded-seg bg-surface border border-border">
+          <button role="tab" aria-selected="true" class="min-h-[36px] px-md rounded-cell bg-surface-2 text-text font-headline text-body-sm font-bold">
+            <span data-design-text-token="body-sm">Mes</span>
+          </button>
+          <button role="tab" aria-selected="false" class="min-h-[36px] px-md rounded-cell text-text-muted font-headline text-body-sm">
+            <span data-design-text-token="body-sm">Semana</span>
+          </button>
+        </div>
+        <a href="../09-perfil/Perfil.html" aria-label="Abrir perfil de Jorge" class="min-h-touch min-w-touch w-touch h-touch rounded-pill bg-accent-soft border border-accent text-accent font-headline text-title-sm flex items-center justify-center">
+          <span data-design-text-token="title-sm">J</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="px-lg flex flex-col gap-md">
+      <!-- Summary KPIs -->
+      <section aria-label="Resumen del mes" class="grid grid-cols-4 gap-sm">
+        <div class="bg-surface border border-border rounded-card p-sm text-center flex flex-col gap-xs">
+          <span class="font-mono text-mono-lg text-text tabular-nums" data-design-text-token="mono-lg">16</span>
+          <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">hechas</span>
+        </div>
+        <div class="bg-surface border border-border rounded-card p-sm text-center flex flex-col gap-xs">
+          <span class="font-mono text-mono-lg text-changed tabular-nums" data-design-text-token="mono-lg">1</span>
+          <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">cambiada</span>
+        </div>
+        <div class="bg-surface border border-border rounded-card p-sm text-center flex flex-col gap-xs">
+          <span class="font-mono text-mono-lg text-text-muted tabular-nums" data-design-text-token="mono-lg">2</span>
+          <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">sin hacer</span>
+        </div>
+        <div class="bg-surface border border-border rounded-card p-sm text-center flex flex-col gap-xs">
+          <span class="font-mono text-mono-lg text-warn tabular-nums" data-design-text-token="mono-lg">6</span>
+          <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">de viaje</span>
+        </div>
+      </section>
+
+      <!-- Calendar Grid -->
+      <section aria-label="Calendario mensual">
+        <div class="grid grid-cols-7 gap-xs text-center mb-xs">
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">L</span>
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">M</span>
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">X</span>
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">J</span>
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">V</span>
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">S</span>
+          <span class="text-label-sm text-text-muted font-bold" data-design-text-token="label-sm">D</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-xs">
+          <!-- Prev month -->
+          <div class="min-h-[60px] rounded-cell bg-surface/50 border border-border/50 p-xs"><span class="font-mono text-label-sm text-text-muted">26</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface/50 border border-border/50 p-xs"><span class="font-mono text-label-sm text-text-muted">27</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface/50 border border-border/50 p-xs"><span class="font-mono text-label-sm text-text-muted">28</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface/50 border border-border/50 p-xs"><span class="font-mono text-label-sm text-text-muted">29</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface/50 border border-border/50 p-xs"><span class="font-mono text-label-sm text-text-muted">30</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface/50 border border-border/50 p-xs"><span class="font-mono text-label-sm text-text-muted">31</span></div>
+          <!-- 1 -->
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-text-muted">1</span>
+            <span class="text-[10px] italic text-text-muted">Libre</span>
+          </div>
+
+          <!-- Week 2 -->
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">2</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold">Run</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">3</span>
+            <span class="px-xs py-0 rounded-chip bg-surface-2 text-text-muted text-[10px] line-through">Swim</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold">Run</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">4</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-bike-bg text-sport-bike text-[10px] font-bold">Bike</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">5</span>
+            <span class="px-xs py-0 rounded-chip bg-surface-2 text-text-muted text-[10px] line-through">Swim</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-racket-bg text-sport-racket text-[10px] font-bold">Pádel</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs"><span class="font-mono text-label-sm text-text-muted">6</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">7</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-bike-bg text-sport-bike text-[10px] font-bold">Bike</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold flex items-center justify-between">Run <span class="w-1.5 h-1.5 rounded-pill bg-changed"></span></span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">8</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-racket-bg text-sport-racket text-[10px] font-bold">Pádel</span>
+          </div>
+
+          <!-- Week 3 -->
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">9</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold">Run</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">10</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-water-bg text-sport-water text-[10px] font-bold">Swim</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold">Run</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">11</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-bike-bg text-sport-bike text-[10px] font-bold">Bike</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">12</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-water-bg text-sport-water text-[10px] font-bold">Swim</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-racket-bg text-sport-racket text-[10px] font-bold">Pádel</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">13</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-mountain-bg text-sport-mountain text-[10px] font-bold">Golf</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold">Run</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border travel-hatch p-xs flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-text-muted">14</span>
+            <span class="text-[10px] font-bold text-warn">Madrid</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border travel-hatch p-xs"><span class="font-mono text-label-sm text-text-muted">15</span></div>
+
+          <!-- Week 4 -->
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border travel-hatch p-xs flex flex-col justify-between">
+            <span class="font-mono text-label-sm text-text-muted">16</span>
+            <span class="text-[10px] font-bold text-warn">Madrid</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border travel-hatch p-xs"><span class="font-mono text-label-sm text-text-muted">17</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border travel-hatch p-xs"><span class="font-mono text-label-sm text-text-muted">18</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border travel-hatch p-xs"><span class="font-mono text-label-sm text-text-muted">19</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs"><span class="font-mono text-label-sm text-text-muted">20</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs"><span class="font-mono text-label-sm text-text-muted">21</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs"><span class="font-mono text-label-sm text-text-muted">22</span></div>
+
+          <!-- Week 5 -->
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">23</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-run-bg text-sport-run text-[10px] font-bold">Test</span>
+          </div>
+          <!-- TODAY: 24 -->
+          <div class="min-h-[60px] rounded-cell bg-surface border-2 border-accent p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-accent font-bold">24</span>
+            <span class="px-xs py-0 rounded-chip bg-sport-water-bg text-sport-water text-[10px] font-bold">Swim</span>
+            <span class="px-xs py-0 rounded-chip border border-dashed border-sport-run text-sport-run text-[10px] font-bold">Run</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs"><span class="font-mono text-label-sm text-text-muted">25</span></div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">26</span>
+            <span class="px-xs py-0 rounded-chip border border-dashed border-sport-water text-sport-water text-[10px] font-bold">Swim</span>
+            <span class="px-xs py-0 rounded-chip border border-dashed border-sport-racket text-sport-racket text-[10px] font-bold">Pádel</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">27</span>
+            <span class="px-xs py-0 rounded-chip border border-dashed border-sport-mountain text-sport-mountain text-[10px] font-bold">Golf</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs flex flex-col gap-xs">
+            <span class="font-mono text-label-sm text-text-muted">28</span>
+            <span class="px-xs py-0 rounded-chip border border-dashed border-sport-bike text-sport-bike text-[10px] font-bold">Bike</span>
+          </div>
+          <div class="min-h-[60px] rounded-cell bg-surface border border-border p-xs"><span class="font-mono text-label-sm text-text-muted">29</span></div>
+        </div>
+
+        <!-- Legend (includes Viaje) -->
+        <div class="flex flex-wrap items-center justify-between gap-sm mt-md px-xs">
+          <div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-chip bg-accent-soft border border-accent"></span><span class="text-label-sm text-text-muted">Hecho</span></div>
+          <div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-chip border border-dashed border-accent"></span><span class="text-label-sm text-text-muted">Plan</span></div>
+          <div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-pill bg-changed"></span><span class="text-label-sm text-text-muted">Cambiado</span></div>
+          <div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-chip bg-surface-2 border border-border-strong"></span><span class="text-label-sm text-text-muted">No hecho</span></div>
+          <div class="flex items-center gap-xs"><span class="w-3 h-3 rounded-chip bg-warn"></span><span class="text-label-sm text-text-muted">Viaje</span></div>
+        </div>
+      </section>
+
+      <!-- Selected Day Quick Action Card (44px+ touch targets) -->
+      <section aria-label="Sesiones de hoy" class="bg-surface border border-border-strong rounded-card p-md flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-label-eyebrow uppercase text-accent font-headline" data-design-text-token="label-eyebrow">HOY · MAR 24 NOV</p>
+          <span class="text-label-sm text-text-muted" data-design-text-token="label-sm">2 sesiones</span>
+        </div>
+        <a href="../02-ficha-sesion/FichaSesion.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-h-touch rounded-seg bg-surface-2 px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="px-sm py-xs rounded-chip bg-sport-water-bg text-sport-water text-label-sm font-bold">Swim</span>
+            <span class="text-body-sm text-text font-medium">Técnica y series · 1.800 m</span>
+          </div>
+          <span class="px-sm py-xs rounded-pill bg-accent-soft text-on-accent-soft text-label-sm font-bold">Hecha</span>
+        </a>
+        <a href="../03-registro-voz/RegistroVoz.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-h-touch rounded-seg border border-dashed border-border-strong px-md py-sm flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="px-sm py-xs rounded-chip border border-dashed border-sport-run text-sport-run text-label-sm font-bold">Run</span>
+            <span class="text-body-sm text-text font-medium">Rodaje suave 8 km</span>
+          </div>
+          <span class="text-label-sm text-accent font-bold">Registrar →</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Fixed Voice Capture Bar + 4-Tab Nav -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-bg border-t border-border">
+      <div class="px-lg py-sm">
+        <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex items-center gap-sm w-full rounded-pill bg-surface border border-border-strong pl-lg pr-xs py-xs min-h-[52px]">
+          <input type="text" placeholder="Cuéntame tu entreno…" aria-label="Cuéntame tu entreno" class="flex-1 bg-transparent border-0 p-0 text-body-md text-text placeholder:text-text-muted focus:ring-0">
+          <a href="../03-registro-voz/RegistroVoz.html" aria-label="Grabar nota de voz" class="min-h-touch min-w-touch w-touch h-touch rounded-pill bg-accent text-on-accent inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
+          </a>
+        </div>
+      </div>
+      <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Navegación principal" class="bg-nav border-t border-border grid grid-cols-4 px-sm py-xs">
+        <a href="#" class="min-h-touch flex flex-col items-center justify-center gap-xs text-accent">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_today</span>
+          <span class="text-label-sm font-bold" data-design-text-token="label-sm">Calendario</span>
+        </a>
+        <a href="../05-objetivos/Objetivos.html" class="min-h-touch flex flex-col items-center justify-center gap-xs text-text-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">target</span>
+          <span class="text-label-sm" data-design-text-token="label-sm">Objetivos</span>
+        </a>
+        <a href="../06-reportes-variante-a/ReportesVarianteA.html" class="min-h-touch flex flex-col items-center justify-center gap-xs text-text-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+          <span class="text-label-sm" data-design-text-token="label-sm">Reportes</span>
+        </a>
+        <a href="../07-coach/Coach.html" class="min-h-touch flex flex-col items-center justify-center gap-xs text-text-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat_bubble_outline</span>
+          <span class="text-label-sm" data-design-text-token="label-sm">Coach</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+
+</body></html>

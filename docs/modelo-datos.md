@@ -45,7 +45,7 @@ Al registrarse (Google o email y contraseña), el usuario acepta la política (f
 ```
 sports              (id, slug, name_es, name_en, icon,
                      family: 'water'|'cycling'|'running'|'strength'|'combat'|'racket'|'team'|'mind_body'|'mountain'|'other',
-                     color?,                               -- null = color de su familia (ver docs/diseno.md)
+                     color?,                               -- null = color de su familia (ver docs/design.md)
                      template: 'endurance'|'strength'|'blocks'|'basic',
                      fit_sport?, fit_sub_sport?,           -- para mapear lo importado del reloj; nombres del FIT SDK de JavaScript (camelCase)
                      load_factor numeric default 1.0,

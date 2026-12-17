@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coach con IA — Reverso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg': '#0D0F12',
+        'on-bg': '#F2F4F7',
+        'surface': '#171A1F',
+        'on-surface': '#F2F4F7',
+        'surface-2': '#23272E',
+        'on-surface-2': '#F2F4F7',
+        'nav': '#111418',
+        'on-nav': '#F2F4F7',
+        'border': '#252B34',
+        'border-strong': '#363D48',
+        'text': '#F2F4F7',
+        'text-muted': '#B0B8C5',
+        'accent': '#C8F53A',
+        'on-accent': '#0D0F12',
+        'accent-soft': '#2C3610',
+        'on-accent-soft': '#D9FA6B',
+        'warn': '#F2C94C',
+        'on-warn': '#0D0F12',
+        'warn-soft': '#33290D',
+        'on-warn-soft': '#F7D977',
+        'changed': '#FF5C7A',
+        'on-changed': '#0D0F12',
+        'danger': '#FF6B5E',
+        'on-danger': '#0D0F12',
+        'sport-run': '#C8F53A',
+        'sport-run-bg': '#2C3610',
+        'sport-water': '#3DD6F5',
+        'sport-water-bg': '#0F3440',
+        'sport-bike': '#FF8A3D',
+        'sport-bike-bg': '#3D2310',
+        'sport-strength': '#B9A3FF',
+        'sport-strength-bg': '#2A2245',
+        'sport-combat': '#FF6B5E',
+        'sport-combat-bg': '#3F1A17',
+        'sport-racket': '#F59BEA',
+        'sport-racket-bg': '#3A1736',
+        'sport-team': '#5FA8FF',
+        'sport-team-bg': '#14284A',
+        'sport-mind': '#7EE0B5',
+        'sport-mind-bg': '#123A2C',
+        'sport-mountain': '#C9CED6',
+        'sport-mountain-bg': '#2A2F37',
+      },
+      borderRadius: {
+        'chip': '4px',
+        'cell': '8px',
+        'seg': '10px',
+        'card': '14px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'touch': '44px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-eyebrow': ['11px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+        'mono-xl': ['28px', { lineHeight: '32px', fontWeight: '700' }],
+        'mono-lg': ['22px', { lineHeight: '26px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-bg text-text font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-bg flex flex-col pb-[148px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-lg pt-lg pb-md">
+      <p class="text-label-eyebrow uppercase text-accent font-headline">TU COACH</p>
+      <h1 class="font-headline text-display-lg uppercase text-text">COACH</h1>
+    </header>
+
+    <main class="px-lg flex flex-col gap-md">
+      <!-- User Bubble -->
+      <div class="self-end max-w-[85%] bg-accent text-on-accent rounded-card px-lg py-md">
+        <p class="text-body-md font-medium">¿Qué hago en natación esta semana? Me aburro de hacer siempre 8×100.</p>
+      </div>
+
+      <!-- Coach Response + Action Card -->
+      <article class="self-start w-full bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <p class="text-body-md text-text">Vamos a cambiar: técnica y progresión.</p>
+
+        <div class="bg-bg border border-border-strong rounded-card p-lg flex flex-col gap-md">
+          <p class="text-label-eyebrow uppercase text-sport-water font-headline">JUE · NATACIÓN · 1.900 M</p>
+          <ul class="font-mono text-body-sm text-text flex flex-col gap-xs tabular-nums">
+            <li>400 calentamiento</li>
+            <li>6×50 técnica (2 con tubo)</li>
+            <li>4×200 en progresión</li>
+            <li>200 suave</li>
+          </ul>
+          <button type="button" class="min-h-touch w-full rounded-seg bg-accent text-on-accent font-headline text-title-sm">
+            Añadir al jueves
+          </button>
+        </div>
+      </article>
+
+      <!-- User Bubble 2 -->
+      <div class="self-end max-w-[85%] bg-accent text-on-accent rounded-card px-lg py-md">
+        <p class="text-body-md font-medium">Tengo el cuádriceps cargado del pádel.</p>
+      </div>
+
+      <!-- Coach Response 2 -->
+      <article class="self-start w-full bg-surface border border-border rounded-card p-lg flex flex-col gap-md">
+        <p class="text-body-md text-text leading-relaxed">
+          Normal después de hora y media de pádel. Hoy rodillo y estiramientos suaves. Paso las series de mañana al viernes y mañana haces 30&#39; muy suaves. Si duele al apoyar o va a más, que te lo mire un fisio.
+        </p>
+      </article>
+    </main>
+
+    <!-- Fixed Input + 4-Tab Nav -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-bg border-t border-border">
+      <div class="px-lg py-sm">
+        <div class="flex items-center gap-sm w-full rounded-pill bg-surface border border-border-strong pl-lg pr-xs py-xs min-h-[52px]">
+          <input type="text" placeholder="Pregunta lo que quieras…" aria-label="Pregunta lo que quieras" class="flex-1 bg-transparent border-0 p-0 text-body-md text-text placeholder:text-text-muted focus:ring-0">
+          <button type="button" aria-label="Dictar pregunta por voz" class="min-h-touch min-w-touch w-touch h-touch rounded-pill bg-accent text-on-accent inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
+          </button>
+        </div>
+      </div>
+      <nav aria-label="Navegación principal" class="bg-nav border-t border-border grid grid-cols-4 px-sm py-xs">
+        <a href="../01-calendario-variante-a/CalendarioVarianteA.html" class="min-h-touch flex flex-col items-center justify-center gap-xs text-text-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_today</span>
+          <span class="text-label-sm">Calendario</span>
+        </a>
+        <a href="../05-objetivos/Objetivos.html" class="min-h-touch flex flex-col items-center justify-center gap-xs text-text-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">target</span>
+          <span class="text-label-sm">Objetivos</span>
+        </a>
+        <a href="../06-reportes-variante-a/ReportesVarianteA.html" class="min-h-touch flex flex-col items-center justify-center gap-xs text-text-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+          <span class="text-label-sm">Reportes</span>
+        </a>
+        <a href="#" class="min-h-touch flex flex-col items-center justify-center gap-xs text-accent">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat_bubble_outline</span>
+          <span class="text-label-sm font-bold">Coach</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+
+</body></html>

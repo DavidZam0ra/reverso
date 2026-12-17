@@ -10,7 +10,7 @@ App web (PWA, mobile-first) para **llevar el control de tus entrenamientos**: un
 |---|---|
 | `docs/contexto.md` | Todo el producto: problema, decisiones, principios, integraciones, IA, negocio, competencia. **Fuente de verdad del "qué" y del "por qué".** |
 | `docs/modelo-datos.md` | Esquema PostgreSQL, estados derivados, RLS. Preparado para equipos aunque hoy no se usen. |
-| `docs/diseno.md` | Dirección visual "Pista": tokens, componentes, accesibilidad. Enlace a las pantallas de referencia. |
+| `docs/design.md` | Dirección visual "Pista": tokens, componentes, layout, estados y accesibilidad. **Única fuente de verdad del diseño.** Las pantallas de Stitch (`docs/design/stitch/`) son solo referencia visual. |
 | `docs/plan-mvp.md` | Fases y orden de trabajo. |
 
 Si una decisión de estos documentos choca con lo que te piden, pregunta antes de decidir.
@@ -36,7 +36,7 @@ Si una decisión de estos documentos choca con lo que te piden, pregunta antes d
 - **BD**: PostgreSQL con migraciones SQL versionadas en el repo. Las consultas de usuario van por la Data API con su token; **Drizzle** solo en trabajos del backend (ver `docs/adr/0001-acceso-datos-rls.md`).
 - **IA**: detrás de puertos. Transcripción + extracción estructurada (patrón del proyecto Blurt: Groq, Whisper y un LLM con tool calling y JSON schema). LLM intercambiable por configuración (Groq / Bedrock UE).
 - **Tareas programadas**: Amplify no tiene cron → GitHub Actions programado que llama a `/api/cron/*` con un secreto (keep-alive diario contra la BD, sincronización con Garmin y resúmenes).
-- **Estilos**: CSS con los tokens de `docs/diseno.md` (variables CSS). Fuentes: Space Grotesk + JetBrains Mono.
+- **Estilos**: Tailwind CSS 4, con los tokens de `docs/design.md` como configuración (`@theme` en `src/ui/tokens.css`). Sin `style={…}` (lo bloquea la CSP), gradientes decorativos, desenfoques ni emojis. Fuentes: Space Grotesk para la interfaz y JetBrains Mono con cifras tabulares para los números.
 
 ## Arquitectura
 
