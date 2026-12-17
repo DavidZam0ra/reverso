@@ -38,7 +38,7 @@ export const answerOf = (page: Page) => page.getByRole("main").getByRole("status
 export const signIn = (page: Page, email: string, password: string) =>
   submit(page, "/entrar", "Entrar", { Email: email, Contraseña: password });
 
-/** Leaves a new person signed in, with consent given, on their profile. */
+/** Leaves a new person signed in, with consent given, on their calendar. */
 export async function openNewAccount(page: Page, request: APIRequestContext): Promise<string> {
   const email = `e2e-${randomUUID()}@example.com`;
   await submit(page, "/registro", "Crear cuenta", { Email: email, Contraseña: PASSWORD });
@@ -48,6 +48,6 @@ export async function openNewAccount(page: Page, request: APIRequestContext): Pr
   await signIn(page, email, PASSWORD);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Aceptar y continuar" }).click();
-  await expect(page).toHaveURL("/perfil");
+  await expect(page).toHaveURL("/calendario");
   return email;
 }

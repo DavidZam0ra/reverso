@@ -100,21 +100,31 @@ Space Grotesk (`font-ui`) para la interfaz. La utilidad `num` pone JetBrains Mon
 | `Field`, `PasswordField`, `SelectField`, `Checkbox` | Etiqueta siempre visible; la contraseña se puede mostrar. |
 | `ListRow`, `ListRowButton` | Fila de ajuste: nombre a la izquierda, valor a la derecha. Con flecha si abre algo. |
 | `Card`, `Tile` | Tarjeta de 14 px / cifra con etiqueta. |
-| `Chip` | **Hecha**: fondo de la familia. **Planificada**: borde discontinuo. **Cambiada**: fondo + punto `changed`. **No hecha**: gris y tachada. El estado se lee también con lector de pantalla. |
-| `Badge` | Cumplida (lima), En línea (lima suave), Un poco por debajo (amarillo suave). |
+| `Chip` | **Hecha**: fondo de la familia. **Planificada**: borde discontinuo. **En parte**: fondo + medio círculo. **Cambiada**: fondo + punto `changed`. **No hecha**: gris y tachada. El estado se lee también con lector de pantalla. |
+| `Badge` | Cumplida (lima), En línea y En parte (lima suave), Un poco por debajo (amarillo suave). |
 | `SegmentedControl` | Mes/Semana, periodos. Botones de 44 px. |
 | `ProgressBar` | 12 px; el porcentaje se escribe debajo, en mono. |
 | `BottomSheet` | `<dialog>` nativo anclado abajo (centrado en escritorio), para editar un dato o añadir un motivo. Sin asa de arrastre: se cierra con el botón, con Escape o tocando fuera. |
 | `EmptyState`, `ErrorState`, `Skeleton` | Los tres estados que toda vista debe tener. |
+| `Disclosure` | Detalle opcional, cerrado al principio. |
+| `UndoBar` | "Sesión borrada. Deshacer". Sin temporizador: se queda hasta cerrarla o hacer otra cosa. |
 | `SyncPill` | "Sin conexión · 3 cambios por sincronizar". No aparece si todo está subido. |
 | `travel-hatch` (utilidad) | Trama de viaje o vacaciones, con etiqueta en `warn`. |
+
+### Calendario (`src/app/(app)/calendario/`)
+
+| Componente | Notas |
+|---|---|
+| `DayCell` | ≥ 72 px de alto, radio `cell`. Toda la celda es el botón que abre el día. Hoy: borde lima de 2 px. Día elegido: fondo `surface-2`. Periodo fuera: `travel-hatch`. Dos chips como máximo y "+1". |
+| `DayDetail` | Sesiones, periodos y descansos del día, en filas de ≥ 44 px, bajo el mes (al lado en escritorio). |
+| `CalendarSheet` | Todo se crea y se edita en la misma hoja inferior. Mover una sesión es elegir el día, sin arrastrar. |
+
+Descanso y recuperación: texto gris, sin color. "Libre" no se usa: un día vacío ya se ve vacío.
 
 ### Por construir, en la fase de su pantalla
 
 | Componente | Notas |
 |---|---|
-| Celda de calendario | ≥ 60 px de alto, radio `cell`. Toda la celda es el botón que abre el día. Hoy: borde lima de 2 px. Periodo fuera: `travel-hatch`. |
-| Detalle del día | Sesiones del día tocado, en filas de ≥ 44 px, bajo el mes (al lado en escritorio). |
 | Barra de captura | Píldora fija sobre la navegación, con micrófono de 44 px en lima. |
 | Gráfica de parciales | Más alto = más rápido; objetivo en línea discontinua; lima si cumple, `accent-soft` con borde si no. |
 | Gráficas de líneas | 2,5 px en lima con punto final; comparación en gris discontinuo; objetivo en blanco discontinuo; periodo fuera como banda amarilla al 10 %. |
@@ -145,16 +155,18 @@ Space Grotesk (`font-ui`) para la interfaz. La utilidad `num` pone JetBrains Mon
 | Contraseña de 8 caracteres | 12 | Configuración de seguridad actual |
 | Casilla de consentimiento en "Crear cuenta" | Paso propio después de entrar | Decisión de David (17/12): sirve igual para email y para Google |
 
+## Decidido para la Fase 1 (17/12/2026)
+
+- **En parte**: como una hecha, con medio círculo; insignia en lima suave. Nunca en amarillo.
+- **Registro sin voz**: formulario según la plantilla del deporte. Solo deporte y día a la vista; el resto, en "Añadir detalle". Subir .FIT/GPX es la segunda opción. La barra de voz no aparece hasta que funciona.
+- **Ficha**: esfuerzo y sensaciones del 1 al 10, opcionales. Si no se hizo, seis motivos para elegir con un toque y texto opcional.
+- **Fuerza**: repeticiones y peso a la vista; esfuerzo y descanso por serie, tras "Más".
+
 ## Pendiente de decidir
 
 Diferencias entre Stitch y `docs/contexto.md` o `docs/modelo-datos.md`. Hasta que David decida, manda el producto: no se quita nada.
 
 | Tema | Diferencia | Fase |
 |---|---|---|
-| Sesión "En parte" (`partial`) | Está en el modelo de datos, pero no en el diseño: falta su aspecto en chip, badge y leyenda | 1 |
-| Descansos planificados | Solo aparece "Libre"; faltan descanso y recuperación recurrentes | 1 |
-| Registro sin voz | Faltan el formulario por plantilla y la subida de .FIT/GPX | 1 |
-| Ficha de sesión | Faltan sensaciones, RPE, editar y mover, y el motivo si no se hizo | 1 |
-| Fuerza | Faltan RPE y descanso por serie | 1 |
 | Reportes | Faltan el periodo "año", ritmo de natación, progresión de fuerza, la explicación del esfuerzo y la fecha y comparación de las marcas | 2 |
 | Objetivos | Faltan de dónde sale el % y cuál es el principal | 3 |

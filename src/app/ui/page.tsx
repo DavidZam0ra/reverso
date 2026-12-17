@@ -15,7 +15,7 @@ import { SyncPill } from "@/ui/SyncPill";
 import { Tile } from "@/ui/Tile";
 import { ShowcaseControls } from "./ShowcaseControls";
 
-const CHIP_VARIANTS: readonly ChipVariant[] = ["done", "planned", "changed", "missed"];
+const CHIP_VARIANTS: readonly ChipVariant[] = ["done", "partial", "planned", "changed", "missed"];
 
 /** Component showcase, only in development. */
 export default function UiShowcasePage() {
@@ -42,6 +42,7 @@ export default function UiShowcasePage() {
           <div className="flex flex-wrap gap-sm">
             <Badge tone="solid">Cumplida</Badge>
             <Badge tone="accent">En línea</Badge>
+            <Badge tone="accent">En parte</Badge>
             <Badge tone="warn">Un poco por debajo</Badge>
           </div>
           <ProgressBar label="Progreso del objetivo" percent={72} />

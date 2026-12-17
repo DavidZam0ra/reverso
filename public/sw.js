@@ -36,6 +36,8 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "CLEAR_USER_CACHE") {
     event.waitUntil(caches.delete(PAGES_CACHE));
   }
+  // Reached by moving inside the app, the calendar is never a navigation, so nobody has kept it yet.
+  if (event.data && event.data.type === "KEEP_CALENDAR") event.waitUntil(keepPage("/calendario"));
 });
 
 self.addEventListener("fetch", (event) => {
@@ -57,6 +59,21 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirstPage(request));
   }
 });
+
+/** Keeps a page and the scripts and styles it needs, to open it without coverage. */
+async function keepPage(path) {
+  try {
+    const response = await fetch(path, { credentials: "same-origin" });
+    if (!response.ok || response.redirected || skipsDeviceCache(response)) return;
+    const html = await response.clone().text();
+    const assets = new Set(html.match(/\/_next\/static\/[\w./~%@()[\]-]+\.(?:js|css|woff2)/g) ?? []);
+    await Promise.all([...assets].map((asset) => cacheFirst(new Request(asset)).catch(() => undefined)));
+    const cache = await caches.open(PAGES_CACHE);
+    await cache.put(new Request(new URL(path, self.location.origin)), response);
+  } catch {
+    // Without coverage there is nothing to keep; the next visit tries again.
+  }
+}
 
 async function cacheFirst(request) {
   const cache = await caches.open(STATIC_CACHE);

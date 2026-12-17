@@ -16,7 +16,7 @@ export function SegmentedControl<Value extends string>({ label, options, value, 
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className="min-h-touch min-w-touch flex-1 rounded-cell px-md text-body-sm font-bold text-text-muted transition-colors aria-pressed:bg-surface-2 aria-pressed:text-text"
+          className="min-h-touch min-w-touch flex-auto rounded-cell px-md text-body-sm font-bold text-text-muted transition-colors aria-pressed:bg-surface-2 aria-pressed:text-text"
         >
           {option.label}
         </button>

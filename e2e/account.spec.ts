@@ -30,7 +30,8 @@ test("a person signs up, consents, signs out and recovers the password", async (
 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Aceptar y continuar" }).click();
-  await expect(page).toHaveURL("/perfil");
+  await expect(page).toHaveURL("/calendario");
+  await page.goto("/perfil");
   await expect(page.getByText(email)).toBeVisible();
 
   const session = (await context.cookies()).find(({ name }) => name.includes("session_token"));
@@ -54,7 +55,7 @@ test("a person signs up, consents, signs out and recovers the password", async (
   await signIn(page, email, PASSWORD);
   await expect(page.getByRole("alert").filter({ hasText: "no son correctos" })).toBeVisible();
   await signIn(page, email, NEW_PASSWORD);
-  await expect(page).toHaveURL("/perfil");
+  await expect(page).toHaveURL("/calendario");
 });
 
 test("signing up twice with the same email does not reveal that the account exists", async ({ page }) => {

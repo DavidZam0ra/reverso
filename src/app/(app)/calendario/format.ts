@@ -1,0 +1,89 @@
+import type { PlannedBlock, PeriodKind, RestKind } from "@/domain/calendar/calendar";
+import { formatDuration } from "@/domain/metrics/duration";
+import { convertPace, formatPace, type PaceUnit } from "@/domain/metrics/pace";
+import type { SessionStatus } from "@/domain/sessions/session-status";
+import type { LocalDate } from "@/domain/shared/local-date";
+import type { SportFamily } from "@/domain/sports/sport-family";
+import type { ChipVariant } from "@/ui/Chip";
+
+const LOCALE = "es-ES";
+
+// A LocalDate has no time zone, so it is read and written in UTC.
+const formatter = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", ...options });
+const longDay = formatter({ weekday: "long", day: "numeric", month: "long" });
+const shortDay = formatter({ weekday: "short", day: "numeric", month: "short" });
+const monthName = formatter({ month: "long" });
+const monthAndYear = formatter({ month: "long", year: "numeric" });
+const number = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+
+const toDate = (date: LocalDate) => new Date(`${date}T00:00:00Z`);
+
+export const formatLongDay = (date: LocalDate) => longDay.format(toDate(date));
+export const formatShortDay = (date: LocalDate) => shortDay.format(toDate(date));
+export const formatNumber = (value: number) => number.format(value);
+
+/** The year only when it is not the current one. */
+export function formatMonth(date: LocalDate, today: LocalDate): string {
+  return (date.slice(0, 4) === today.slice(0, 4) ? monthName : monthAndYear).format(toDate(date));
+}
+
+/** Swimming is read in meters and per 100 m; the rest, in km. */
+export const paceUnitOf = (family: SportFamily): PaceUnit => (family === "water" ? "100m" : "km");
+
+export function formatDistance(distanceM: number, family: SportFamily): string {
+  return family === "water" || distanceM < 1000
+    ? `${formatNumber(distanceM)} m`
+    : `${formatNumber(distanceM / 1000)} km`;
+}
+
+export function formatPaceOf(paceSPerKm: number, family: SportFamily): string {
+  const unit = paceUnitOf(family);
+  return `${formatPace(convertPace({ seconds: paceSPerKm, unit: "km" }, unit))}/${unit === "km" ? "km" : "100 m"}`;
+}
+
+/** "5 × 1.000 m a 4:45/km · desc. 1:30" */
+export function describeBlock(block: PlannedBlock, family: SportFamily): string {
+  const amount = [
+    block.distanceM === null ? null : `${formatNumber(block.distanceM)} m`,
+    block.durationS === null ? null : formatDuration(block.durationS),
+  ]
+    .filter((part) => part !== null)
+    .join(" en ");
+  const work = [block.reps === null ? null : `${block.reps} ×`, amount || (block.reps === null ? null : "repeticiones")]
+    .filter((part) => part !== null)
+    .join(" ");
+  const pace = block.paceSPerKm === null ? "" : ` a ${formatPaceOf(block.paceSPerKm, family)}`;
+  const rest = block.restS === null ? "" : `desc. ${formatDuration(block.restS)}`;
+  return [block.label ?? "", `${work}${pace}`.trim(), rest].filter(Boolean).join(" · ");
+}
+
+export const STATUS_VARIANT: Record<SessionStatus, ChipVariant> = {
+  done: "done",
+  extra: "done",
+  partial: "partial",
+  modified: "changed",
+  missed: "missed",
+  planned: "planned",
+};
+
+export const STATUS_LABEL: Record<SessionStatus, string> = {
+  done: "Hecha",
+  extra: "Hecha, sin plan",
+  partial: "En parte",
+  modified: "Cambiada",
+  missed: "No hecha",
+  planned: "Pendiente",
+};
+
+export const PERIOD_LABEL: Record<PeriodKind, string> = {
+  vacation: "Vacaciones",
+  travel: "Viaje",
+  unavailable: "No disponible",
+  other: "Otro",
+};
+
+export const REST_LABEL: Record<RestKind, string> = { rest: "Descanso", recovery: "Recuperación" };
+export const REST_SHORT_LABEL: Record<RestKind, string> = { rest: "Desc.", recovery: "Recup." };
+export const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"] as const;
+export const WEEKDAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;

@@ -1,6 +1,6 @@
 export const SIGN_IN_PATH = "/entrar";
 export const CONSENT_PATH = "/consentimiento";
-export const HOME_PATH = "/perfil";
+export const HOME_PATH = "/calendario";
 
 const PUBLIC_PATHS = ["/", SIGN_IN_PATH, "/registro", "/recuperar", "/restablecer", "/privacidad", "/offline", "/ui"];
 

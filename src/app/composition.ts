@@ -1,6 +1,7 @@
 import { Authentication } from "@/application/account/authentication";
 import type { AccountRepository } from "@/application/ports/account-repository";
 import type { AuthenticatedUser, AuthGateway } from "@/application/ports/auth-gateway";
+import type { CalendarRepository } from "@/application/ports/calendar-repository";
 import type { ClientChangeStore } from "@/application/ports/client-change-store";
 import type { DatabaseHealth } from "@/application/ports/database-health";
 import type { AccountEraser, PersonalDataSource } from "@/application/ports/personal-data";
@@ -10,6 +11,7 @@ import { AmplifyAccountEraser } from "@/infrastructure/auth/amplify-account-eras
 import { AmplifyAuthGateway } from "@/infrastructure/auth/amplify-auth-gateway";
 import { DataApi } from "@/infrastructure/data-api/data-api";
 import { DataApiAccountRepository } from "@/infrastructure/data-api/data-api-account-repository";
+import { DataApiCalendarRepository } from "@/infrastructure/data-api/data-api-calendar-repository";
 import { DataApiClientChangeStore } from "@/infrastructure/data-api/data-api-client-change-store";
 import { DataApiPersonalData } from "@/infrastructure/data-api/data-api-personal-data";
 import { DataApiProfileRepository } from "@/infrastructure/data-api/data-api-profile-repository";
@@ -29,6 +31,10 @@ export function accountsOf(user: AuthenticatedUser): AccountRepository {
 
 export function profileOf(user: AuthenticatedUser): ProfileRepository {
   return new DataApiProfileRepository(new DataApi(user.accessToken));
+}
+
+export function calendarOf(user: AuthenticatedUser): CalendarRepository {
+  return new DataApiCalendarRepository(new DataApi(user.accessToken), user.id);
 }
 
 export function changesOf(user: AuthenticatedUser): ClientChangeStore {

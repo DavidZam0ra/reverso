@@ -11,6 +11,7 @@ test("a person sets up the profile, also without coverage, takes the data and de
 }) => {
   test.setTimeout(120_000);
   const email = await openNewAccount(page, request);
+  await page.goto("/perfil");
   const chosen = page.getByRole("list", { name: "Deportes elegidos" });
   const pending = page.getByText("por sincronizar");
 

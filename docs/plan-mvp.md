@@ -37,12 +37,12 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 ## Fase 1: calendario y registro (el núcleo)
 
-- [ ] Calendario mensual y semanal con plan/realidad, estados derivados y periodos fuera.
-- [ ] Crear, editar, mover y borrar sesiones planificadas (detalle opcional).
+- [x] Calendario mensual y semanal con plan/realidad, estados derivados y periodos fuera.
+- [x] Crear, editar, mover y borrar sesiones planificadas (detalle opcional).
 - [ ] Registrar actividad con el formulario según la plantilla del deporte (resistencia con bloques y parciales, fuerza, bloques, básico).
 - [ ] Ficha de sesión: plan frente a hecho, gráfica de parciales y notas.
 - [ ] Marcar como no hecha con motivo.
-- [ ] Periodos (vacaciones, viajes) y reglas de descanso.
+- [x] Periodos (vacaciones, viajes) y reglas de descanso.
 - [ ] **Captura por voz o texto**: transcripción → extracción con LLM → pantalla "Lo que he entendido" → guardar. Reutilizar el patrón de Blurt.
 - [ ] Importar archivos .FIT/GPX.
 - [ ] Registrar y planificar sin cobertura: añadir esas entidades a `/api/sync` y a `apply_client_changes`.
