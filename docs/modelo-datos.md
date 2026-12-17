@@ -96,7 +96,7 @@ activity_reps       (id, block_id, position,                             -- cada
                      distance_m?, duration_s?, avg_hr?, max_hr?, notes?)
 
 strength_sets       (id, activity_id, exercise_id, position, set_index,
-                     reps?, weight_kg?, duration_s?, rpe?, notes?)
+                     reps?, weight_kg?, duration_s?, rpe?, rest_s?, notes?)
 
 calendar_periods    (id, athlete_id, start_date, end_date,
                      kind: 'vacation'|'travel'|'unavailable'|'other',

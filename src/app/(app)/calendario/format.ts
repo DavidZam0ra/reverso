@@ -1,4 +1,5 @@
-import type { PlannedBlock, PeriodKind, RestKind } from "@/domain/calendar/calendar";
+import type { ActivityBlock, StrengthSet } from "@/domain/activities/activity";
+import type { OutcomeReason, PlannedBlock, PeriodKind, RestKind } from "@/domain/calendar/calendar";
 import { formatDuration } from "@/domain/metrics/duration";
 import { convertPace, formatPace, type PaceUnit } from "@/domain/metrics/pace";
 import type { SessionStatus } from "@/domain/sessions/session-status";
@@ -16,6 +17,8 @@ const shortDay = formatter({ weekday: "short", day: "numeric", month: "short" })
 const monthName = formatter({ month: "long" });
 const monthAndYear = formatter({ month: "long", year: "numeric" });
 const number = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+
+const speed = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 const toDate = (date: LocalDate) => new Date(`${date}T00:00:00Z`);
 
@@ -42,6 +45,9 @@ export function formatPaceOf(paceSPerKm: number, family: SportFamily): string {
   return `${formatPace(convertPace({ seconds: paceSPerKm, unit: "km" }, unit))}/${unit === "km" ? "km" : "100 m"}`;
 }
 
+/** Cycling is read in km/h. */
+export const formatSpeed = (paceSPerKm: number) => `${speed.format(3600 / paceSPerKm)} km/h`;
+
 /** "5 × 1.000 m a 4:45/km · desc. 1:30" */
 export function describeBlock(block: PlannedBlock, family: SportFamily): string {
   const amount = [
@@ -57,6 +63,37 @@ export function describeBlock(block: PlannedBlock, family: SportFamily): string 
   const rest = block.restS === null ? "" : `desc. ${formatDuration(block.restS)}`;
   return [block.label ?? "", `${work}${pace}`.trim(), rest].filter(Boolean).join(" · ");
 }
+
+/** "5 × 1.000 m · desc. 1:30", with the time when every repetition took the same. */
+export function describeActivityBlock({ label, reps, restS }: ActivityBlock): string {
+  const same = (values: readonly (number | null)[]) => (values.every((value) => value === values[0]) ? (values[0] ?? null) : null);
+  const distanceM = same(reps.map((rep) => rep.distanceM));
+  const durationS = same(reps.map((rep) => rep.durationS));
+  const amount = [
+    distanceM === null ? null : `${formatNumber(distanceM)} m`,
+    durationS === null ? null : formatDuration(durationS),
+  ]
+    .filter((part) => part !== null)
+    .join(" en ");
+  const work = reps.length > 1 ? `${reps.length} × ${amount || "repeticiones"}` : amount;
+  return [label ?? "", work, restS === null ? "" : `desc. ${formatDuration(restS)}`].filter(Boolean).join(" · ");
+}
+
+/** "8 × 60 kg", "40 s" or "12 rep." */
+export function describeSet({ reps, weightKg, durationS }: StrengthSet): string {
+  const weight = weightKg === null ? null : `${formatNumber(weightKg)} kg`;
+  const work = reps !== null && weight ? `${reps} × ${weight}` : (weight ?? (reps === null ? null : `${reps} rep.`));
+  return [work, durationS === null ? null : `${formatNumber(durationS)} s`].filter(Boolean).join(" · ") || "Hecha";
+}
+
+export const REASON_LABEL: Record<OutcomeReason, string> = {
+  work: "Trabajo",
+  tired: "Cansancio",
+  health: "Molestias o salud",
+  weather: "Mal tiempo",
+  social: "Plan personal",
+  other: "Otro",
+};
 
 export const STATUS_VARIANT: Record<SessionStatus, ChipVariant> = {
   done: "done",

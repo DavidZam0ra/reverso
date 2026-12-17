@@ -7,14 +7,7 @@ import type { SportFamily } from "@/domain/sports/sport-family";
 import { paceUnitOf } from "./format";
 
 /** The form as the user types it: plain text, so "8,5" or "45" are not lost while typing. */
-export interface BlockDraft {
-  readonly label: string;
-  readonly reps: string;
-  readonly distance: string;
-  readonly duration: string;
-  readonly pace: string;
-  readonly rest: string;
-}
+export type BlockDraft = Readonly<Record<"label" | "reps" | "distance" | "duration" | "pace" | "rest", string>>;
 
 export interface SessionDraft {
   readonly localDate: string;
@@ -33,8 +26,8 @@ export function emptyDraft(localDate: LocalDate, sportId: string): SessionDraft 
   return { localDate, sportId, title: "", distance: "", duration: "", pace: "", notes: "", blocks: [] };
 }
 
-const metersPerUnit = (family: SportFamily) => (family === "water" ? 1 : 1000);
-const toText = (value: number) => String(value).replace(".", ",");
+export const metersPerUnit = (family: SportFamily) => (family === "water" ? 1 : 1000);
+export const toText = (value: number) => String(value).replace(".", ",");
 
 export function paceToText(paceSPerKm: number | null, family: SportFamily): string {
   return paceSPerKm === null ? "" : formatPace(convertPace({ seconds: paceSPerKm, unit: "km" }, paceUnitOf(family)));

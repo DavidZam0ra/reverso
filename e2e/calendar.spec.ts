@@ -1,25 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { openNewAccount, skipWithoutBackend } from "./account-steps";
+import { button, chosenDay, dayFromToday, detail, saving } from "./calendar-steps";
 
 skipWithoutBackend();
-
-const DAY_MS = 86_400_000;
-/** In the default time zone of a new account. */
-const dayFromToday = (days: number) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() + days * DAY_MS));
-
-const pending = (page: Page) => page.getByText("por sincronizar");
-const detail = (page: Page) => page.getByRole("region");
-const chosenDay = (page: Page) => page.getByRole("group", { name: /^Días de/ }).getByRole("button", { pressed: true });
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-
-/** Waits for the server, so that a reload shows what was saved and not only the copy of the phone. */
-async function saving(page: Page, action: () => Promise<void>): Promise<void> {
-  const saved = page.waitForResponse((response) => response.url().endsWith("/api/sync") && response.ok());
-  await action();
-  await saved;
-  await expect(pending(page)).toBeHidden();
-}
 
 test("a person plans, edits, moves, removes and recovers sessions", async ({ page, request }) => {
   test.setTimeout(120_000);
@@ -35,7 +18,7 @@ test("a person plans, edits, moves, removes and recovers sessions", async ({ pag
 
   await test.step("edit it with detail", async () => {
     await detail(page).getByRole("button", { name: /Natación/ }).click();
-    await button(page, "Editar").click();
+    await button(page, "Editar plan").click();
     await page.getByText("Añadir detalle").click();
     await page.getByLabel("Qué toca").fill("Técnica y series");
     await page.getByLabel("Distancia (m)").fill("lejos");
@@ -66,7 +49,7 @@ test("a person plans, edits, moves, removes and recovers sessions", async ({ pag
 
   await test.step("remove it, and recover it", async () => {
     await detail(page).getByRole("button", { name: /Natación/ }).click();
-    await saving(page, () => button(page, "Borrar").click());
+    await saving(page, () => button(page, "Borrar plan").click());
     await expect(detail(page)).toContainText("No hay nada este día");
     await saving(page, () => button(page, "Deshacer").click());
     await page.reload();

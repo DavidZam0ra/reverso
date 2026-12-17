@@ -9,7 +9,8 @@ import {
   saveCalendarSnapshot,
   updateCalendarSnapshot,
 } from "@/client/offline/calendar-snapshot";
-import { listPendingChanges, saveChange } from "@/client/offline/sync";
+import type { CalendarData } from "@/domain/calendar/calendar";
+import { listPendingChanges, saveChanges } from "@/client/offline/sync";
 
 interface CalendarSource extends CalendarSnapshot {
   /** Only the months around today are kept to open them without coverage. */
@@ -35,7 +36,7 @@ export function useCalendar({ accountId, loadedAt, range, data, keepsCopy }: Cal
       if (!isActive) return;
       const base = copy && copy.loadedAt >= loadedAt ? copy : { accountId, loadedAt, range, data };
       const mine = pending.filter((change) => change.accountId === accountId);
-      const edited = [...mine, ...edits.current].reduce<typeof data>(applyCalendarEdit, base.data);
+      const edited = [...mine, ...edits.current].reduce<CalendarData>(applyCalendarEdit, base.data);
       setCurrent({ range: base.range, data: edited });
       if (keepsCopy) await saveCalendarSnapshot({ ...base, data: edited }).catch(() => undefined);
     }
@@ -45,13 +46,15 @@ export function useCalendar({ accountId, loadedAt, range, data, keepsCopy }: Cal
     };
   }, [accountId, loadedAt, range, data, keepsCopy]);
 
-  async function save(edit: CalendarEdit): Promise<void> {
+  /** In order: what others point to goes first. */
+  async function save(changes: readonly CalendarEdit[]): Promise<void> {
     setMessage("");
-    edits.current.push(edit);
-    setCurrent((shown) => ({ ...shown, data: applyCalendarEdit(shown.data, edit) }));
-    void updateCalendarSnapshot(accountId, (saved) => applyCalendarEdit(saved, edit)).catch(() => undefined);
+    edits.current.push(...changes);
+    const apply = (saved: CalendarData) => changes.reduce(applyCalendarEdit, saved);
+    setCurrent((shown) => ({ ...shown, data: apply(shown.data) }));
+    void updateCalendarSnapshot(accountId, apply).catch(() => undefined);
     try {
-      const { stale, rejected } = await saveChange({ accountId, ...edit });
+      const { stale, rejected } = await saveChanges(changes.map((edit) => ({ accountId, ...edit })));
       if (stale + rejected === 0) return;
       setMessage("Un cambio no se ha guardado porque ya había otro más reciente. Te mostramos lo que hay guardado.");
     } catch {

@@ -1,3 +1,4 @@
+import type { PlannedSession } from "@/domain/calendar/calendar";
 import type { SessionView } from "@/domain/calendar/calendar-days";
 import { formatDuration } from "@/domain/metrics/duration";
 import type { SportFamily } from "@/domain/sports/sport-family";
@@ -9,6 +10,17 @@ const sumIfAny = (amounts: readonly (number | null)[]) => {
   return known.length === 0 ? null : known.reduce((total, amount) => total + amount, 0);
 };
 
+const join = (parts: readonly (string | null)[]) => parts.filter(Boolean).join(" · ");
+
+/** "8 km · 45:00 · 5:20/km", with what the plan has. */
+export function describePlan({ targetDistanceM, targetDurationS, targetPaceSPerKm }: PlannedSession, family: SportFamily): string {
+  return join([
+    targetDistanceM === null ? null : formatDistance(targetDistanceM, family),
+    targetDurationS === null ? null : formatDuration(targetDurationS),
+    targetPaceSPerKm === null ? null : formatPaceOf(targetPaceSPerKm, family),
+  ]);
+}
+
 /** What was done when there is something; otherwise, the plan. */
 export function describeSession({ planned, activities }: SessionView, family: SportFamily) {
   const isDone = activities.length > 0;
@@ -17,15 +29,16 @@ export function describeSession({ planned, activities }: SessionView, family: Sp
     activities.find((activity) => activity.title)?.title ??
     planned?.title ??
     (firstBlock ? describeBlock(firstBlock, family) : null);
-  const distanceM = isDone ? sumIfAny(activities.map((activity) => activity.distanceM)) : (planned?.targetDistanceM ?? null);
-  const durationS = isDone ? sumIfAny(activities.map((activity) => activity.durationS)) : (planned?.targetDurationS ?? null);
-  const pace = isDone ? null : (planned?.targetPaceSPerKm ?? null);
-  const metrics = [
-    distanceM === null ? null : formatDistance(distanceM, family),
-    durationS === null ? null : formatDuration(durationS),
-    pace === null ? null : formatPaceOf(pace, family),
-  ];
-  return { title, metrics: metrics.filter(Boolean).join(" · ") };
+  if (!isDone) return { title, metrics: planned ? describePlan(planned, family) : "" };
+  const distanceM = sumIfAny(activities.map((activity) => activity.distanceM));
+  const durationS = sumIfAny(activities.map((activity) => activity.durationS));
+  return {
+    title,
+    metrics: join([
+      distanceM === null ? null : formatDistance(distanceM, family),
+      durationS === null ? null : formatDuration(durationS),
+    ]),
+  };
 }
 
 /** The status in words: color and strikethrough alone would not be enough. */

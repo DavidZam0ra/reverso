@@ -39,13 +39,13 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 - [x] Calendario mensual y semanal con plan/realidad, estados derivados y periodos fuera.
 - [x] Crear, editar, mover y borrar sesiones planificadas (detalle opcional).
-- [ ] Registrar actividad con el formulario según la plantilla del deporte (resistencia con bloques y parciales, fuerza, bloques, básico).
-- [ ] Ficha de sesión: plan frente a hecho, gráfica de parciales y notas.
-- [ ] Marcar como no hecha con motivo.
+- [x] Registrar actividad con el formulario según la plantilla del deporte (resistencia con bloques y parciales, fuerza, bloques, básico).
+- [x] Ficha de sesión: plan frente a hecho, gráfica de parciales y notas.
+- [x] Marcar como no hecha con motivo.
 - [x] Periodos (vacaciones, viajes) y reglas de descanso.
 - [ ] **Captura por voz o texto**: transcripción → extracción con LLM → pantalla "Lo que he entendido" → guardar. Reutilizar el patrón de Blurt.
 - [ ] Importar archivos .FIT/GPX.
-- [ ] Registrar y planificar sin cobertura: añadir esas entidades a `/api/sync` y a `apply_client_changes`.
+- [x] Registrar y planificar sin cobertura: añadir esas entidades a `/api/sync` y a `apply_client_changes`.
 - [ ] Exportar también los entrenamientos en CSV.
 - [ ] Garmin (API Personal) + sincronización por cron; enlazar la actividad importada con la planificada del día. Al borrar la cuenta hay que revocar el acceso (`AmplifyAccountEraser`).
 

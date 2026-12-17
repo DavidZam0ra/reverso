@@ -42,8 +42,14 @@ export async function syncPendingChanges(): Promise<FlushReport> {
 }
 
 /** Saves on the device first and then tries to upload. Throws only when the device cannot store it. */
-export async function saveChange(change: NewChange): Promise<FlushReport> {
-  await (await open()).outbox.enqueue(change);
+export function saveChange(change: NewChange): Promise<FlushReport> {
+  return saveChanges([change]);
+}
+
+/** Uploads them together, once all of them are on the device. */
+export async function saveChanges(changes: readonly NewChange[]): Promise<FlushReport> {
+  const { outbox } = await open();
+  for (const change of changes) await outbox.enqueue(change);
   announce();
   const report = await syncPendingChanges();
   // A run that was already ending can miss this change.

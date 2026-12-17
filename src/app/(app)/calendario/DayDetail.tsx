@@ -15,6 +15,7 @@ interface DayDetailProps {
   onOpenSession: (session: SessionView) => void;
   onOpenPeriod: (period: TimeAway) => void;
   onOpenRest: (rest: RestDays) => void;
+  onRecord: () => void;
   onPlan: () => void;
   onAddPeriod: () => void;
   onAddRest: () => void;
@@ -25,7 +26,7 @@ const ROW_CLASS =
 
 /** The sessions of the chosen day, in rows big enough to touch. */
 export function DayDetail(props: DayDetailProps) {
-  const { day, today, sports, onOpenSession, onOpenPeriod, onOpenRest, onPlan, onAddPeriod, onAddRest } = props;
+  const { day, today, sports, onOpenSession, onOpenPeriod, onOpenRest, onRecord, onPlan, onAddPeriod, onAddRest } = props;
   const { date, sessions, periods, restDays } = day;
   const isFree = sessions.length + periods.length + restDays.length === 0;
   return (
@@ -68,10 +69,18 @@ export function DayDetail(props: DayDetailProps) {
           );
         })}
       </ul>
-      <Button block onClick={onPlan}>
-        <Icon name="plus" className="size-5" />
-        Planificar sesión
-      </Button>
+      <div className="flex flex-col gap-sm">
+        {date <= today ? (
+          <Button block onClick={onRecord}>
+            <Icon name="check" className="size-5" />
+            Registrar entreno
+          </Button>
+        ) : null}
+        <Button block variant={date <= today ? "secondary" : "primary"} onClick={onPlan}>
+          <Icon name="plus" className="size-5" />
+          Planificar sesión
+        </Button>
+      </div>
       <div className="grid grid-cols-2 gap-sm">
         <Button variant="secondary" onClick={onAddPeriod}>
           Días fuera

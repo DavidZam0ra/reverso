@@ -45,8 +45,10 @@ async function Calendar({ user, searchParams }: { user: AuthenticatedUser; searc
   const today = localDateInTimeZone(now, preferences.timezone);
   const askedDay = readDay(searchParams);
   const range = windowAround(askedDay ?? today, MONTHS_BEFORE, MONTHS_AFTER);
-  const [data, catalog, chosen] = await Promise.all([
-    calendarOf(user).load(range),
+  const calendar = calendarOf(user);
+  const [data, exercises, catalog, chosen] = await Promise.all([
+    calendar.load(range),
+    calendar.listExercises(),
     profile.listCatalog(),
     profile.listChosenSports(),
   ]);
@@ -61,6 +63,7 @@ async function Calendar({ user, searchParams }: { user: AuthenticatedUser; searc
       initialDay={askedDay ?? today}
       initialView={searchParams.vista === "semana" ? "week" : "month"}
       sports={catalog.map((sport) => ({ ...sport, isMine: mine.has(sport.id) }))}
+      exercises={exercises}
       email={user.email}
     />
   );

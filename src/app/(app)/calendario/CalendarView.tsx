@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProfileLink } from "@/app/_shell/ProfileLink";
 import { keepCalendarPage } from "@/client/offline/keep-calendar";
+import type { StrengthExercise } from "@/domain/activities/strength-exercise";
 import { buildCalendarDays, summarizeDays } from "@/domain/calendar/calendar-days";
 import { addMonths, contains, startOfMonth, weekOf, weeksOfMonth } from "@/domain/calendar/calendar-range";
 import { addDays, type LocalDate } from "@/domain/shared/local-date";
@@ -13,7 +14,8 @@ import { Page } from "@/ui/Page";
 import { SegmentedControl } from "@/ui/SegmentedControl";
 import { UndoBar } from "@/ui/UndoBar";
 import { CalendarLegend } from "./CalendarLegend";
-import { CalendarSheet, type Commit, type Sheet } from "./CalendarSheet";
+import { CalendarSheet, type Sheet } from "./CalendarSheet";
+import type { Commit } from "./calendar-commits";
 import { DayCell } from "./DayCell";
 import { DayDetail } from "./DayDetail";
 import { formatMonth, formatShortDay, WEEKDAYS } from "./format";
@@ -35,10 +37,12 @@ interface CalendarViewProps {
   initialDay: LocalDate;
   initialView: View;
   sports: readonly SportOption[];
+  exercises: readonly StrengthExercise[];
   email: string;
 }
 
-export function CalendarView({ source, serverToday, timeZone, initialDay, initialView, sports, email }: CalendarViewProps) {
+export function CalendarView(props: CalendarViewProps) {
+  const { source, serverToday, timeZone, initialDay, initialView, sports, exercises, email } = props;
   const router = useRouter();
   const { range, data, message, save } = useCalendar(source);
   const today = useToday(serverToday, timeZone);
@@ -47,7 +51,7 @@ export function CalendarView({ source, serverToday, timeZone, initialDay, initia
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [undo, setUndo] = useState<Commit["undo"]>();
   const [notice, setNotice] = useState("");
-  const book = new SportBook(sports);
+  const book = new SportBook(sports, data.customSports);
 
   const { accountId } = source;
   useEffect(() => keepCalendarPage(accountId), [accountId]);
@@ -77,10 +81,10 @@ export function CalendarView({ source, serverToday, timeZone, initialDay, initia
     goTo(isSameMonth(month, today) ? today : month);
   }
 
-  function commit({ edit, undo: nextUndo, day }: Commit) {
+  function commit({ edits, undo: nextUndo, day }: Commit) {
     setSheet(null);
     setUndo(nextUndo);
-    void save(edit);
+    void save(edits);
     if (day) goTo(day);
   }
 
@@ -142,16 +146,20 @@ export function CalendarView({ source, serverToday, timeZone, initialDay, initia
             onOpenSession={({ id }) => setSheet({ kind: "session", id })}
             onOpenPeriod={({ id }) => setSheet({ kind: "period", id })}
             onOpenRest={({ id }) => setSheet({ kind: "rest", id })}
+            onRecord={() => setSheet({ kind: "activity", id: null, planId: null })}
             onPlan={() => setSheet({ kind: "session-form", id: null })}
             onAddPeriod={() => setSheet({ kind: "period", id: null })}
             onAddRest={() => setSheet({ kind: "rest", id: null })}
           />
         ) : null}
       </div>
-      <UndoBar message={undo?.message ?? ""} onUndo={() => undo && commit({ edit: undo.edit })} onClose={() => setUndo(undefined)} />
+      <UndoBar message={undo?.message ?? ""} onUndo={() => undo && commit({ edits: undo.edits })} onClose={() => setUndo(undefined)} />
       <CalendarSheet
         sheet={sheet}
         data={data}
+        today={today}
+        timeZone={timeZone}
+        exercises={[...exercises, ...data.customExercises].sort((a, b) => a.name.localeCompare(b.name, "es"))}
         sessions={days.flatMap(({ sessions }) => sessions)}
         day={selected}
         sports={book}

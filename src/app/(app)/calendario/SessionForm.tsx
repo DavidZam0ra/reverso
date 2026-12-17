@@ -7,11 +7,11 @@ import type { LocalDate } from "@/domain/shared/local-date";
 import { Button } from "@/ui/Button";
 import { Disclosure } from "@/ui/Disclosure";
 import { Field } from "@/ui/Field";
-import { SelectField } from "@/ui/SelectField";
 import { TextArea } from "@/ui/TextArea";
 import { BlocksEditor } from "./BlocksEditor";
 import { DraftError, emptyDraft, readDraft, toDraft, type SessionDraft } from "./session-draft";
-import type { SportBook, SportOption } from "./sports";
+import { SportSelect } from "./SportSelect";
+import type { SportBook } from "./sports";
 
 interface SessionFormProps {
   /** Null to plan a new one. */
@@ -20,8 +20,6 @@ interface SessionFormProps {
   sports: SportBook;
   onSave: (payload: RecordPayload<"planned_sessions">) => void;
 }
-
-const toOption = ({ id, name }: SportOption) => ({ value: id, label: name });
 
 function hasDetail({ title, distance, duration, pace, notes, blocks }: SessionDraft): boolean {
   return [title, distance, duration, pace, notes].some(Boolean) || blocks.length > 0;
@@ -51,16 +49,7 @@ export function SessionForm({ session, day, sports, onSave }: SessionFormProps) 
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-lg">
-      <SelectField
-        label="Deporte"
-        name="sport"
-        required
-        placeholder="Elige un deporte"
-        value={draft.sportId}
-        onChange={(event) => set({ sportId: event.target.value })}
-        featured={{ label: "Mis deportes", options: sports.mine.map(toOption), othersLabel: "Otros" }}
-        options={sports.all.filter(({ isMine }) => !isMine).map(toOption)}
-      />
+      <SportSelect sports={sports} value={draft.sportId} onChange={(sportId) => set({ sportId })} />
       <Field label="Día" name="day" type="date" required value={draft.localDate} onChange={(event) => set({ localDate: event.target.value })} />
       <Disclosure label="Añadir detalle" isOpen={hasDetail(initial)}>
         <Field
