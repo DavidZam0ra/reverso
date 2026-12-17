@@ -3,7 +3,6 @@ import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { ServiceWorkerRegistrar } from "@/client/pwa/ServiceWorkerRegistrar";
-import "@/ui/tokens.css";
 import "./globals.css";
 
 // next/font downloads the fonts at build time and serves them from our origin.

@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { ActionForm } from "@/app/_forms/ActionForm";
 import { MIN_PASSWORD_LENGTH, passwordResetSchema } from "@/application/account/credentials";
-import { Field } from "@/ui/Field";
 import { Page } from "@/ui/Page";
+import { PasswordField } from "@/ui/PasswordField";
+import { TextLink } from "@/ui/TextLink";
 import { resetPassword } from "../actions";
 
 export const metadata = { title: "Nueva contraseña · Reverso" };
@@ -14,10 +14,9 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
       {token.success ? (
         <ActionForm action={resetPassword} submitLabel="Guardar contraseña">
           <input type="hidden" name="token" value={token.data} />
-          <Field
+          <PasswordField
             label="Contraseña nueva"
             name="password"
-            type="password"
             autoComplete="new-password"
             hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}
             required
@@ -28,7 +27,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
       ) : (
         <p>Este enlace no es válido.</p>
       )}
-      <Link href="/recuperar">Pedir otro enlace</Link>
+      <TextLink href="/recuperar">Pedir otro enlace</TextLink>
     </Page>
   );
 }

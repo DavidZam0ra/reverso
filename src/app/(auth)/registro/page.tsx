@@ -1,21 +1,22 @@
-import Link from "next/link";
 import { ActionForm } from "@/app/_forms/ActionForm";
 import { MIN_PASSWORD_LENGTH } from "@/application/account/credentials";
 import { Field } from "@/ui/Field";
 import { Page } from "@/ui/Page";
+import { PasswordField } from "@/ui/PasswordField";
+import { TextLink } from "@/ui/TextLink";
 import { signUp } from "../actions";
 
 export const metadata = { title: "Crear cuenta · Reverso" };
 
 export default function SignUpPage() {
   return (
-    <Page eyebrow="Reverso" title="Crear cuenta">
+    <Page eyebrow="Reverso" title="Crea tu cuenta">
+      <p className="text-text-muted">Tu cuaderno de entrenos, siempre contigo.</p>
       <ActionForm action={signUp} submitLabel="Crear cuenta">
         <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
-        <Field
+        <PasswordField
           label="Contraseña"
           name="password"
-          type="password"
           autoComplete="new-password"
           hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}
           required
@@ -23,7 +24,7 @@ export default function SignUpPage() {
           maxLength={128}
         />
       </ActionForm>
-      <Link href="/entrar">Ya tengo cuenta</Link>
+      <TextLink href="/entrar">Ya tengo cuenta</TextLink>
     </Page>
   );
 }

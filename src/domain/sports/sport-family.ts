@@ -1,4 +1,4 @@
-/** Sport families group the catalog for color and reporting (docs/diseno.md). */
+/** Sport families group the catalog for color and reporting (docs/design.md). */
 export const SPORT_FAMILIES = [
   "running",
   "water",

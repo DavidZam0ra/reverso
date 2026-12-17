@@ -3,7 +3,8 @@
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/ui/Button";
 import { IDLE, type FormState } from "./form-state";
-import styles from "./action-form.module.css";
+
+const MESSAGE_CLASS = { idle: "empty:hidden", error: "text-danger", success: "text-accent" } as const;
 
 interface ActionFormProps {
   action: (state: FormState, form: FormData) => Promise<FormState>;
@@ -24,9 +25,9 @@ export function ActionForm({ action, submitLabel, submitVariant, children }: Act
   }
 
   return (
-    <form action={dispatch} onSubmit={submit} className={styles.form}>
+    <form action={dispatch} onSubmit={submit} className="flex flex-col gap-lg">
       {children}
-      <p role={state.status === "error" ? "alert" : "status"} className={styles[state.status]}>
+      <p role={state.status === "error" ? "alert" : "status"} className={MESSAGE_CLASS[state.status]}>
         {state.message}
       </p>
       <Button type="submit" block variant={submitVariant} disabled={isPending}>

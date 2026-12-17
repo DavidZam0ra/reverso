@@ -1,15 +1,22 @@
-import styles from "./tile.module.css";
+const TONE_CLASS = {
+  default: "text-text",
+  accent: "text-accent",
+  warn: "text-warn",
+  changed: "text-changed",
+  muted: "text-text-muted",
+} as const;
 
 interface TileProps {
   value: string;
   label: string;
+  tone?: keyof typeof TONE_CLASS;
 }
 
-export function Tile({ value, label }: TileProps) {
+export function Tile({ value, label, tone = "default" }: TileProps) {
   return (
-    <div className={styles.tile}>
-      <span className={styles.value}>{value}</span>
-      <span className={styles.label}>{label}</span>
+    <div className="flex flex-col gap-xs rounded-card border border-border bg-surface p-md">
+      <span className={`num text-mono-lg ${TONE_CLASS[tone]}`}>{value}</span>
+      <span className="text-label-sm text-text-muted">{label}</span>
     </div>
   );
 }

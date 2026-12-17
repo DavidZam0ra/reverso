@@ -1,9 +1,16 @@
 import type { ReactNode } from "react";
-import styles from "./badge.module.css";
 
-/** solid = cumplida, accent = en línea, warn = por debajo (docs/diseno.md). */
-type BadgeTone = "solid" | "accent" | "warn";
+const TONE_CLASS = {
+  solid: "bg-accent text-on-accent",
+  accent: "bg-accent-soft text-on-accent-soft",
+  warn: "bg-warn-soft text-on-warn-soft",
+} as const;
 
-export function Badge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
-  return <span className={`${styles.badge} ${styles[tone]}`}>{children}</span>;
+/** solid = cumplida, accent = en línea, warn = por debajo (docs/design.md). */
+export function Badge({ tone, children }: { tone: keyof typeof TONE_CLASS; children: ReactNode }) {
+  return (
+    <span className={`inline-flex items-center gap-xs rounded-pill px-md py-xs text-label-sm font-bold ${TONE_CLASS[tone]}`}>
+      {children}
+    </span>
+  );
 }

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import styles from "./card.module.css";
 
 interface CardProps {
   title?: string;
@@ -8,8 +7,8 @@ interface CardProps {
 
 export function Card({ title, children }: CardProps) {
   return (
-    <section className={styles.card}>
-      {title ? <h2 className={styles.title}>{title}</h2> : null}
+    <section className="flex flex-col gap-md rounded-card border border-border bg-surface p-lg">
+      {title ? <h2 className="text-title-sm">{title}</h2> : null}
       {children}
     </section>
   );

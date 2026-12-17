@@ -2,40 +2,55 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import styles from "./nav.module.css";
+import { Icon, type IconName } from "./Icon";
 
-const ICON_PATHS = {
-  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
-  goals: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
-  reports: "M4 20V10M10 20V4M16 20v-7M22 20H2",
-  coach: "M4 5h16v11H9l-5 4z",
-} as const;
+interface Destination {
+  href: string;
+  label: string;
+  icon: IconName;
+}
 
-const TABS = [
+const TABS: readonly Destination[] = [
   { href: "/calendario", label: "Calendario", icon: "calendar" },
   { href: "/objetivos", label: "Objetivos", icon: "goals" },
   { href: "/reportes", label: "Reportes", icon: "reports" },
   { href: "/coach", label: "Coach", icon: "coach" },
-] as const;
+];
 
-export function Nav() {
+const PROFILE: Destination = { href: "/perfil", label: "Perfil", icon: "user" };
+
+function NavLink({ href, label, icon }: Destination) {
   const pathname = usePathname();
+  const isActive = pathname === href || pathname.startsWith(`${href}/`);
   return (
-    <nav className={styles.nav} aria-label="Principal">
-      <ul className={styles.list}>
-        {TABS.map((tab) => {
-          const isActive = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
-          return (
-            <li key={tab.href}>
-              <Link href={tab.href} className={styles.link} aria-current={isActive ? "page" : undefined}>
-                <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={ICON_PATHS[tab.icon]} />
-                </svg>
-                {tab.label}
-              </Link>
-            </li>
-          );
-        })}
+    <Link
+      href={href}
+      aria-current={isActive ? "page" : undefined}
+      className="flex min-h-14 flex-col items-center justify-center gap-xs text-label-sm text-text-muted -outline-offset-2 aria-[current=page]:font-bold aria-[current=page]:text-accent lg:min-h-12 lg:flex-row lg:justify-start lg:gap-md lg:rounded-seg lg:px-md lg:text-body-md lg:aria-[current=page]:bg-surface-2"
+    >
+      <Icon name={icon} />
+      {label}
+    </Link>
+  );
+}
+
+/** Four tabs at the bottom on a phone; a sidebar, with the profile too, on wide screens. */
+export function Nav() {
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-nav pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-sidebar lg:border-t-0 lg:border-r lg:px-md lg:py-2xl"
+    >
+      <p className="hidden px-md pb-2xl text-headline-md uppercase lg:block">Reverso</p>
+      <ul className="mx-auto grid max-w-form grid-cols-4 lg:grid-cols-1 lg:gap-xs">
+        {TABS.map((tab) => (
+          <li key={tab.href}>
+            <NavLink {...tab} />
+          </li>
+        ))}
+        <li className="hidden lg:block">
+          <NavLink {...PROFILE} />
+        </li>
       </ul>
     </nav>
   );
