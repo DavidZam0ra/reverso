@@ -15,7 +15,7 @@ Estado al cambiar de ordenador. El equipo de empresa no permite instalar Docker 
 
 ## Decisiones tomadas (no volver a preguntar)
 
-- **Acceso a datos**: Drizzle por conexión directa + `set local role authenticated` con la identidad del usuario en cada transacción (`withUserTx`), tablas en esquema `app` fuera de la Data API. Hay que validarlo en el **spike del paso 2**. Si falla: consultas de usuario por la Data API con el token del usuario (tablas en `public`). Filtrar solo en la app está descartado.
+- **Acceso a datos**: Data API con el token del usuario, tablas en `public`. El spike descartó Drizzle con `set local role` (17/12/2026): ver `docs/adr/0001-acceso-datos-rls.md`.
 - **Cron**: GitHub Actions (no la Lambda programada de Amplify).
 - **Despliegue**: build en GitHub Actions + `aws amplifygen3 deploy --prebuilt`.
 - **Email transaccional**: lo investiga Claude en el paso 6; si hace falta cuenta nueva o pago, pregunta antes.
@@ -35,15 +35,15 @@ Estado al cambiar de ordenador. El equipo de empresa no permite instalar Docker 
 
 ## Pendiente de comprobar
 
-- Si `amplify_admin` puede hacer `SET ROLE authenticated` y cómo está definido `auth.uid()` por dentro (spike).
+- ~~Si `amplify_admin` puede hacer `SET ROLE authenticated`~~: no puede (ADR 0001).
 - Si el `SELECT 1` diario evita la pausa de 7 días.
-- Vitest falló dos veces en la primera ejecución tras crear tests nuevos (`Cannot read properties of undefined (reading 'config')`); no se ha podido reproducir.
+- ~~Vitest falla con `Cannot read properties of undefined (reading 'config')`~~: pasa cuando la ruta de trabajo empieza por `d:` en minúscula. Con `D:\reverso` funciona.
 - `docs/contexto.md` está desactualizado en dos puntos: Amplify sí tiene tareas programadas (Lambda + EventBridge), y Blurt **no** tiene cola offline en IndexedDB (solo un aviso de "sin conexión"; la cola de Reverso se hizo desde cero).
 
 ## Lo que necesita David
 
 1. AWS CLI v2 (última) + `aws login`; Docker Desktop o Finch; `aws agent-toolkit add-skill --skill-name aws-amplify`.
-2. App de Amplify en `eu-west-1` (o que la cree Claude con `aws amplifygen3 create`).
+2. App de Amplify en `eu-north-1` (la crea Claude con `aws amplifygen3 create`). La cuenta de AWS de David solo admite esa región.
 3. Cliente OAuth de Google con las redirect URIs que dé Claude.
 4. Rol IAM con OIDC para GitHub Actions → secreto `AWS_DEPLOY_ROLE_ARN`; variable `AMPLIFY_DEPLOY_ENABLED=true`.
 5. `CRON_SECRET` (≥ 32 caracteres) en Amplify y en GitHub, más `PRODUCTION_APP_URL`.

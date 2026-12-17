@@ -30,10 +30,10 @@ Si una decisión de estos documentos choca con lo que te piden, pregunta antes d
 
 ## Stack
 
-- **Plataforma**: nuevo AWS Amplify (dic. 2026): hosting + CI/CD + PostgreSQL serverless con RLS + Better Auth. Región UE (`eu-west-1`).
+- **Plataforma**: nuevo AWS Amplify (dic. 2026): hosting + CI/CD + PostgreSQL serverless con RLS + Better Auth. Región UE (`eu-north-1`, Estocolmo).
 - **Auth**: Google (proveedor social en `amplify.jsonc`) + email y contraseña, los dos.
 - **App**: Next.js (App Router) + TypeScript estricto. El backend vive en route handlers / server actions (Amplify no ejecuta un servidor aparte).
-- **BD**: PostgreSQL con **Drizzle** y migraciones SQL versionadas en el repo.
+- **BD**: PostgreSQL con migraciones SQL versionadas en el repo. Las consultas de usuario van por la Data API con su token; **Drizzle** solo en trabajos del backend (ver `docs/adr/0001-acceso-datos-rls.md`).
 - **IA**: detrás de puertos. Transcripción + extracción estructurada (patrón del proyecto Blurt: Groq, Whisper y un LLM con tool calling y JSON schema). LLM intercambiable por configuración (Groq / Bedrock UE).
 - **Tareas programadas**: Amplify no tiene cron → GitHub Actions programado que llama a `/api/cron/*` con un secreto (keep-alive diario contra la BD, sincronización con Garmin y resúmenes).
 - **Estilos**: CSS con los tokens de `docs/diseno.md` (variables CSS). Fuentes: Space Grotesk + JetBrains Mono.
