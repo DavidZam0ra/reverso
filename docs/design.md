@@ -142,6 +142,7 @@ Space Grotesk (`font-ui`) para la interfaz. La utilidad `num` pone JetBrains Mon
 | Borde de campos `#363D48` | `border-control` | Contraste ≥ 3:1 |
 | Material Symbols y fuentes de Google | SVG propio y `next/font` | CSP |
 | Contraseña de 8 caracteres | 12 | Configuración de seguridad actual |
+| Casilla de consentimiento en "Crear cuenta" | Paso propio después de entrar | Decisión de David (17/12): sirve igual para email y para Google |
 
 ## Pendiente de decidir
 
@@ -149,7 +150,6 @@ Diferencias entre Stitch y `docs/contexto.md` o `docs/modelo-datos.md`. Hasta qu
 
 | Tema | Diferencia | Fase |
 |---|---|---|
-| Consentimiento | Stitch lo pone en "Crear cuenta"; hoy es un paso propio tras entrar, que también servirá para Google | 0 |
 | Sesión "En parte" (`partial`) | Está en el modelo de datos, pero no en el diseño: falta su aspecto en chip, badge y leyenda | 1 |
 | Descansos planificados | Solo aparece "Libre"; faltan descanso y recuperación recurrentes | 1 |
 | Registro sin voz | Faltan el formulario por plantilla y la subida de .FIT/GPX | 1 |
