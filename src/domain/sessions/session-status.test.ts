@@ -3,7 +3,7 @@ import type { LocalDate } from "../shared/local-date";
 import {
   type ActivityFacts,
   deriveSessionStatus,
-  DISTANCE_DEVIATION_TOLERANCE,
+  DEVIATION_TOLERANCE,
   OUTCOME_OVERRIDES,
   type PlannedSessionFacts,
 } from "./session-status";
@@ -48,24 +48,48 @@ describe("deriveSessionStatus", () => {
     expect(deriveSessionStatus({ planned: planned(), activities: [otherSport] }, TODAY)).toBe("modified");
   });
 
-  it("is modified when 3×1000 are done out of 4×1000", () => {
-    const plan = planned({ targetReps: 4 });
-    expect(deriveSessionStatus({ planned: plan, activities: [activity({ reps: 3 })] }, TODAY)).toBe("modified");
-    expect(deriveSessionStatus({ planned: plan, activities: [activity({ reps: 4 })] }, TODAY)).toBe("done");
+  it("is partial with fewer repetitions and modified with more", () => {
+    const statusFor = (reps: number) =>
+      deriveSessionStatus(
+        { planned: planned({ targetReps: 4 }), activities: [activity({ reps })] },
+        TODAY,
+      );
+    expect(statusFor(3)).toBe("partial");
+    expect(statusFor(4)).toBe("done");
+    expect(statusFor(5)).toBe("modified");
   });
 
-  it("tolerates distances up to the limit, in both directions", () => {
-    const target = 10_000;
-    const limit = target * DISTANCE_DEVIATION_TOLERANCE;
-    const statusFor = (distanceM: number) =>
+  it.each([
+    ["distance", 10_000, "targetDistanceM", "distanceM"],
+    ["duration", 2_700, "targetDurationS", "durationS"],
+  ] as const)("tolerates a %s up to the limit, in both directions", (_, target, planKey, realKey) => {
+    const limit = target * DEVIATION_TOLERANCE;
+    const statusFor = (actual: number) =>
       deriveSessionStatus(
-        { planned: planned({ targetDistanceM: target }), activities: [activity({ distanceM })] },
+        { planned: planned({ [planKey]: target }), activities: [activity({ [realKey]: actual })] },
         TODAY,
       );
     expect(statusFor(target - limit)).toBe("done");
     expect(statusFor(target + limit)).toBe("done");
-    expect(statusFor(target - limit - 1)).toBe("modified");
+    expect(statusFor(target - limit - 1)).toBe("partial");
     expect(statusFor(target + limit + 1)).toBe("modified");
+  });
+
+  it("ignores the duration when the plan has a distance, even if the activity lacks it", () => {
+    const plan = planned({ targetDistanceM: 10_000, targetDurationS: 3_000 });
+    const shortTime = { durationS: 600 };
+    const sameDistance = activity({ ...shortTime, distanceM: 10_000 });
+    expect(deriveSessionStatus({ planned: plan, activities: [sameDistance] }, TODAY)).toBe("done");
+    expect(deriveSessionStatus({ planned: plan, activities: [activity(shortTime)] }, TODAY)).toBe("done");
+  });
+
+  it("puts another sport before doing less, and doing less before the rest", () => {
+    const plan = planned({ targetDistanceM: 10_000, targetReps: 5 });
+    const statusFor = (facts: Partial<ActivityFacts>) =>
+      deriveSessionStatus({ planned: plan, activities: [activity(facts)] }, TODAY);
+    expect(statusFor({ distanceM: 5_000, sportId: "bike" })).toBe("modified");
+    expect(statusFor({ distanceM: 5_000, localDate: TODAY })).toBe("partial");
+    expect(statusFor({ distanceM: 15_000, reps: 3 })).toBe("partial");
   });
 
   it("does not treat missing detail as a deviation", () => {
@@ -97,6 +121,7 @@ describe("deriveSessionStatus", () => {
     it("adds up the parts before comparing", () => {
       const first = activity({ distanceM: 6_000, reps: 3 });
       expect(statusOf(first, activity({ distanceM: 4_000, reps: 2 }))).toBe("done");
+      expect(statusOf(first, activity({ distanceM: 1_000, reps: 2 }))).toBe("partial");
       expect(statusOf(first, activity({ distanceM: 9_000, reps: 2 }))).toBe("modified");
     });
 
@@ -104,6 +129,18 @@ describe("deriveSessionStatus", () => {
       const noDistance = activity({ reps: 2 });
       expect(statusOf(activity({ distanceM: 3_000, reps: 3 }), noDistance)).toBe("done");
       expect(statusOf(activity({ distanceM: 30_000, reps: 3 }), noDistance)).toBe("done");
+    });
+
+    it("adds up the durations when the plan has no distance", () => {
+      const byTime = planned({ targetDurationS: 2_700 });
+      const statusFor = (...durations: (number | null)[]) =>
+        deriveSessionStatus(
+          { planned: byTime, activities: durations.map((durationS) => activity({ durationS })) },
+          TODAY,
+        );
+      expect(statusFor(1_500, 1_200)).toBe("done");
+      expect(statusFor(900, 600)).toBe("partial");
+      expect(statusFor(900, null)).toBe("done");
     });
 
     it("is modified when any part is of another sport or day", () => {

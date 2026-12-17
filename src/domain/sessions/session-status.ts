@@ -1,23 +1,23 @@
 import type { LocalDate } from "../shared/local-date";
 import { isPositive } from "../shared/measurement";
 
-export const SESSION_STATUSES = ["done", "modified", "missed", "planned", "extra"] as const;
+/** `partial`: the user did clearly less than planned. Neither done nor missed, and never a reproach. */
+export const SESSION_STATUSES = ["done", "partial", "modified", "missed", "planned", "extra"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 /** The statuses a user can force on a planned session (`planned_sessions.outcome_override`). */
-export const OUTCOME_OVERRIDES = ["done", "modified", "missed"] as const;
+export const OUTCOME_OVERRIDES = ["done", "partial", "modified", "missed"] as const;
 export type OutcomeOverride = (typeof OUTCOME_OVERRIDES)[number];
 
-/**
- * How far the real distance can be from the target, up or down, before the session counts as
- * modified. Provisional: docs/modelo-datos.md leaves it as "±X %", pending David's decision.
- */
-export const DISTANCE_DEVIATION_TOLERANCE = 0.1;
+/** How far the real distance or duration can be from the target, up or down, and still match the plan. */
+export const DEVIATION_TOLERANCE = 0.1;
 
 export interface PlannedSessionFacts {
   readonly localDate: LocalDate;
   readonly sportId: string;
   readonly targetDistanceM?: number | null;
+  /** Only compared when there is no target distance. */
+  readonly targetDurationS?: number | null;
   /** Total repetitions of the planned structure. */
   readonly targetReps?: number | null;
   readonly outcomeOverride?: OutcomeOverride | null;
@@ -27,6 +27,7 @@ export interface ActivityFacts {
   readonly localDate: LocalDate;
   readonly sportId: string;
   readonly distanceM?: number | null;
+  readonly durationS?: number | null;
   /** Total repetitions recorded. Leave it out when they are unknown. */
   readonly reps?: number | null;
 }
@@ -53,35 +54,50 @@ export function deriveSessionStatus(
   if (!planned) return "extra";
   if (planned.outcomeOverride) return planned.outcomeOverride;
   if (activities.length === 0) return planned.localDate < today ? "missed" : "planned";
-  return deviatesFromPlan(planned, activities) ? "modified" : "done";
+  return compareWithPlan(planned, activities);
+}
+
+/** The order matters: doing less wins over another day, but not over another sport. */
+function compareWithPlan(
+  planned: PlannedSessionFacts,
+  activities: readonly ActivityFacts[],
+): "done" | "partial" | "modified" {
+  if (activities.some(({ sportId }) => sportId !== planned.sportId)) return "modified";
+
+  const amounts = [compareReps(planned, activities), compareVolume(planned, activities)];
+  if (amounts.includes("less")) return "partial";
+
+  const isOnAnotherDay = activities.some(({ localDate }) => localDate !== planned.localDate);
+  return isOnAnotherDay || amounts.includes("more") ? "modified" : "done";
+}
+
+type AmountComparison = "less" | "same" | "more" | "unknown";
+
+function compareReps(planned: PlannedSessionFacts, activities: readonly ActivityFacts[]) {
+  return compareAmount(planned.targetReps, sumIfKnown(activities.map(({ reps }) => reps)), 0);
+}
+
+/** Distance rules when the plan has one, even if the activity lacks it; duration never replaces it. */
+function compareVolume(planned: PlannedSessionFacts, activities: readonly ActivityFacts[]) {
+  const [target, parts] = isPositive(planned.targetDistanceM)
+    ? [planned.targetDistanceM, activities.map(({ distanceM }) => distanceM)]
+    : [planned.targetDurationS, activities.map(({ durationS }) => durationS)];
+  return compareAmount(target, sumIfKnown(parts), DEVIATION_TOLERANCE);
 }
 
 /** Only compares what both sides know: missing detail is never a deviation. */
-function deviatesFromPlan(
-  planned: PlannedSessionFacts,
-  activities: readonly ActivityFacts[],
-): boolean {
-  return (
-    activities.some((activity) => activity.localDate !== planned.localDate) ||
-    activities.some((activity) => activity.sportId !== planned.sportId) ||
-    hasDifferentReps(planned.targetReps, sumIfKnown(activities.map(({ reps }) => reps))) ||
-    hasDifferentDistance(
-      planned.targetDistanceM,
-      sumIfKnown(activities.map(({ distanceM }) => distanceM)),
-    )
-  );
+function compareAmount(
+  target: number | null | undefined,
+  actual: number | null,
+  tolerance: number,
+): AmountComparison {
+  if (!isPositive(target) || !isPositive(actual)) return "unknown";
+  const deviation = (actual - target) / target;
+  if (Math.abs(deviation) <= tolerance) return "same";
+  return deviation < 0 ? "less" : "more";
 }
 
 /** Null when any part is unknown: a partial sum would look like a shorter workout. */
 function sumIfKnown(parts: readonly (number | null | undefined)[]): number | null {
   return parts.every(isPositive) ? parts.reduce((sum, part) => sum + part, 0) : null;
-}
-
-function hasDifferentReps(target: number | null | undefined, actual: number | null | undefined) {
-  return isPositive(target) && isPositive(actual) && target !== actual;
-}
-
-function hasDifferentDistance(target: number | null | undefined, actual: number | null | undefined) {
-  if (!isPositive(target) || !isPositive(actual)) return false;
-  return Math.abs(actual - target) / target > DISTANCE_DEVIATION_TOLERANCE;
 }

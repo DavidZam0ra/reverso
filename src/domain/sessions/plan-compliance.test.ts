@@ -12,19 +12,21 @@ const vacation = {
 };
 
 describe("calculatePlanCompliance", () => {
-  it("counts done as 1, modified as a half and missed as 0", () => {
+  it("counts done as 1, partial and modified as a half, and missed as 0", () => {
     const sessions = [
       on("2026-12-14", "done"),
       on("2026-12-15", "done"),
       on("2026-12-16", "modified"),
       on("2026-12-17", "missed"),
+      on("2026-12-18", "partial"),
     ];
     expect(calculatePlanCompliance(sessions, {})).toEqual({
       done: 2,
+      partial: 1,
       modified: 1,
       missed: 1,
       excused: 0,
-      ratio: 0.625,
+      ratio: 0.6,
     });
   });
 

@@ -2,8 +2,8 @@ import type { LocalDate } from "../shared/local-date";
 import { type Exemptions, isExemptDay } from "./exempt-days";
 import type { SessionStatus } from "./session-status";
 
-/** What a modified session is worth next to a done one (docs/modelo-datos.md §4). */
-export const MODIFIED_SESSION_VALUE = 0.5;
+/** What a partial or modified session is worth next to a done one. */
+export const INCOMPLETE_MATCH_VALUE = 0.5;
 
 export interface SessionOutcome {
   /** The planned day, or the day of the activity when the session is extra. */
@@ -14,6 +14,7 @@ export interface SessionOutcome {
 /** The counts explain where the ratio comes from, so the UI never shows a magic number. */
 export interface PlanCompliance {
   readonly done: number;
+  readonly partial: number;
   readonly modified: number;
   /** Missed sessions that count against the plan. */
   readonly missed: number;
@@ -32,13 +33,15 @@ export function calculatePlanCompliance(
     sessions.filter((session) => session.status === status).length;
 
   const done = countOf("done");
+  const partial = countOf("partial");
   const modified = countOf("modified");
   const excused = sessions.filter(
     (session) => session.status === "missed" && isExemptDay(session.localDate, exemptions),
   ).length;
   const missed = countOf("missed") - excused;
 
-  const total = done + modified + missed;
-  const ratio = total === 0 ? null : (done + modified * MODIFIED_SESSION_VALUE) / total;
-  return { done, modified, missed, excused, ratio };
+  const total = done + partial + modified + missed;
+  const value = done + (partial + modified) * INCOMPLETE_MATCH_VALUE;
+  const ratio = total === 0 ? null : value / total;
+  return { done, partial, modified, missed, excused, ratio };
 }
