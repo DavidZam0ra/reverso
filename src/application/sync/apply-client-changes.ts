@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ClientChangeStore, SyncableChange } from "@/application/ports/client-change-store";
+import type { ClientChangeStore, RecordChange, SyncableChange } from "@/application/ports/client-change-store";
 import type { RateLimit } from "@/application/ports/rate-limiter";
 import { isTimeZone } from "@/domain/account/time-zone";
 import {
@@ -10,6 +10,7 @@ import {
   type SyncRequest,
   type SyncResponse,
 } from "./client-change";
+import { isRecordEntity, RECORD_PAYLOADS, type RecordEntity } from "./record-payloads";
 
 export const SYNC_LIMIT: RateLimit = { action: "sync", maxHits: 120, windowSeconds: 60 };
 
@@ -31,11 +32,26 @@ function toSyncableChange({ id, entity, op, recordId, payload, clientUpdatedAt }
     if (op !== "upsert" || recordId !== PREFERENCES_RECORD_ID || !preferences.success) return null;
     return { ...base, entity, ...preferences.data };
   }
-  const sportId = z.uuid().safeParse(recordId);
-  if (!sportId.success) return null;
-  if (op === "delete") return { ...base, entity, sportId: sportId.data, isPrimary: false, isRemoved: true };
+  const uuid = z.uuid().safeParse(recordId);
+  if (!uuid.success) return null;
+  if (isRecordEntity(entity)) return toRecordChange(base, entity, uuid.data, op, payload);
+  const sportId = uuid.data;
+  if (op === "delete") return { ...base, entity, sportId, isPrimary: false, isRemoved: true };
   const sport = userSportPayloadSchema.safeParse(payload);
-  return sport.success ? { ...base, entity, sportId: sportId.data, isRemoved: false, ...sport.data } : null;
+  return sport.success ? { ...base, entity, sportId, isRemoved: false, ...sport.data } : null;
+}
+
+function toRecordChange(
+  base: Pick<RecordChange, "id" | "editedAt">,
+  entity: RecordEntity,
+  recordId: string,
+  op: ClientChange["op"],
+  payload: unknown,
+): RecordChange | null {
+  if (op === "delete") return { ...base, entity, recordId, record: null };
+  const record = RECORD_PAYLOADS[entity].safeParse(payload);
+  // TypeScript cannot follow that the schema and the entity are the same pair.
+  return record.success ? ({ ...base, entity, recordId, record: record.data } as RecordChange) : null;
 }
 
 /** Answers for every change: an invalid one is rejected, so the device stops sending it. */

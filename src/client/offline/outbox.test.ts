@@ -18,6 +18,13 @@ describe("Outbox", () => {
     expect((await outbox.peek(10)).map((entry) => entry.recordId)).toEqual(["a", "b"]);
   });
 
+  it("sends a record before the ones that point to it, even when it was edited later", async () => {
+    await outbox.enqueue({ accountId: "ana", entity: "planned_sessions", op: "upsert", recordId: "session", payload: {} }, new Date(1000));
+    await outbox.enqueue({ accountId: "ana", entity: "calendar_periods", op: "upsert", recordId: "trip", payload: {} }, new Date(2000));
+
+    expect((await outbox.peek(10)).map((entry) => entry.recordId)).toEqual(["trip", "session"]);
+  });
+
   it("replaces a pending change to the same record with the newer one", async () => {
     await outbox.enqueue({ accountId: "ana", entity: "profile_preferences", op: "upsert", recordId: "me", payload: { units: "metric" } });
     const newer = await outbox.enqueue({

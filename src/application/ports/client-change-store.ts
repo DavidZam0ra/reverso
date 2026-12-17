@@ -1,4 +1,5 @@
 import type { ChangeResult } from "@/application/sync/client-change";
+import type { RecordEntity, RecordPayload } from "@/application/sync/record-payloads";
 
 interface ValidChange {
   readonly id: string;
@@ -19,7 +20,16 @@ export interface UserSportChange extends ValidChange {
   readonly isRemoved: boolean;
 }
 
-export type SyncableChange = PreferencesChange | UserSportChange;
+/** A record with an id made on the device. `record` is null when the user removed it. */
+export type RecordChange = {
+  [E in RecordEntity]: ValidChange & {
+    readonly entity: E;
+    readonly recordId: string;
+    readonly record: RecordPayload<E> | null;
+  };
+}[RecordEntity];
+
+export type SyncableChange = PreferencesChange | UserSportChange | RecordChange;
 
 /** Saves changes as the signed-in user, in order. */
 export interface ClientChangeStore {

@@ -11,9 +11,24 @@ const resultRows = z.array(
 
 function toRow(change: SyncableChange) {
   const base = { id: change.id, entity: change.entity, edited_at: change.editedAt };
-  return change.entity === "profile_preferences"
-    ? { ...base, display_name: change.displayName, timezone: change.timezone }
-    : { ...base, sport_id: change.sportId, is_primary: change.isPrimary, is_removed: change.isRemoved };
+  if (change.entity === "profile_preferences") {
+    return { ...base, display_name: change.displayName, timezone: change.timezone };
+  }
+  if (change.entity === "user_sports") {
+    return { ...base, sport_id: change.sportId, is_primary: change.isPrimary, is_removed: change.isRemoved };
+  }
+  const { recordId, record } = change;
+  return { ...base, record_id: recordId, is_removed: record === null, record: record && toColumns(record) };
+}
+
+/** targetPaceSPerKm becomes target_pace_s_per_km. The blocks of a plan live in one jsonb column. */
+function toColumns(record: object): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(record).map(([key, value]) => [
+      key === "blocks" ? "structure" : key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`),
+      value,
+    ]),
+  );
 }
 
 export class DataApiClientChangeStore implements ClientChangeStore {

@@ -103,3 +103,67 @@ it("the export covers every table with data of a user", async () => {
   const expected = rows.map(({ name }) => name).filter((name) => !withoutUserData.includes(name));
   expect(Object.keys(PERSONAL_TABLES).sort()).toEqual(expected.sort());
 });
+
+describe("apply_client_changes with calendar records", () => {
+  const TABLES = ["planned_sessions", "calendar_periods", "rest_rules"] as const;
+  const recordOf = (table: (typeof TABLES)[number]): Row =>
+    ({
+      planned_sessions: { local_date: "2026-12-18", sport_id: sportId, title: "Rodaje", structure: [{ reps: 5 }] },
+      calendar_periods: { start_date: "2026-12-20", end_date: "2026-12-24", kind: "travel", label: "Madrid" },
+      rest_rules: { kind: "rest", weekdays: [1, 4], valid_from: "2026-12-14", valid_to: null },
+    })[table];
+  const put = (entity: string, record_id: string, edited_at: string, record: Row): Row => ({
+    entity, record_id, edited_at, is_removed: false, record,
+  });
+  const remove = (entity: string, record_id: string, edited_at: string): Row => ({
+    entity, record_id, edited_at, is_removed: true, record: null,
+  });
+  const read = async (user: TestUser, table: string, id: string) =>
+    (await callDataApi(user, "GET", `${table}?id=eq.${id}`)).rows[0];
+
+  describe.each(TABLES)("%s", (table) => {
+    it("creates, edits, removes and restores a record, and the latest edit wins", async () => {
+      const id = randomUUID();
+      expect((await apply(alice, put(table, id, past(5), recordOf(table)))).results).toEqual(["applied"]);
+      expect(await read(alice, table, id)).toMatchObject({ ...recordOf(table), athlete_id: alice.id, deleted_at: null });
+      expect((await apply(alice, put(table, id, past(4), recordOf(table)))).results).toEqual(["stale"]);
+      expect((await apply(alice, remove(table, id, past(3)))).results).toEqual(["stale"]);
+      expect((await apply(alice, remove(table, id, past(6)))).results).toEqual(["applied"]);
+      expect((await read(alice, table, id))?.deleted_at).not.toBeNull();
+      expect((await apply(alice, put(table, id, past(7), recordOf(table)))).results).toEqual(["applied"]);
+      expect((await read(alice, table, id))?.deleted_at).toBeNull();
+    });
+
+    it("accepts the removal of a record that never arrived", async () => {
+      expect((await apply(alice, remove(table, randomUUID(), past(5)))).results).toEqual(["applied"]);
+    });
+
+    it("does not touch the record of someone else, nor take its place", async () => {
+      const id = randomUUID();
+      await apply(bob, put(table, id, past(5), recordOf(table)));
+      const before = await read(bob, table, id);
+      expect((await apply(alice, put(table, id, past(9), recordOf(table)))).results).toEqual(["rejected"]);
+      await apply(alice, remove(table, id, past(9)));
+      expect(await read(bob, table, id)).toEqual(before);
+      expect(await read(alice, table, id)).toBeUndefined();
+    });
+
+    it("ignores an owner sent inside the record", async () => {
+      const id = randomUUID();
+      await apply(alice, put(table, id, past(5), { ...recordOf(table), athlete_id: bob.id }));
+      expect((await read(alice, table, id))?.athlete_id).toBe(alice.id);
+    });
+  });
+
+  it("rejects values that do not fit and still saves the rest", async () => {
+    const session = recordOf("planned_sessions");
+    const { results } = await apply(
+      alice,
+      put("planned_sessions", randomUUID(), past(5), { ...session, local_date: "not a date" }),
+      put("planned_sessions", randomUUID(), past(5), { ...session, goal_id: randomUUID() }),
+      put("planned_sessions", randomUUID(), past(5), { ...session, local_date: null }),
+      put("planned_sessions", randomUUID(), past(5), session),
+    );
+    expect(results).toEqual(["rejected", "rejected", "rejected", "applied"]);
+  });
+});

@@ -1,4 +1,4 @@
-import type { ClientChange, SyncEntity } from "@/application/sync/client-change";
+import { SYNC_ENTITIES, type ClientChange, type SyncEntity } from "@/application/sync/client-change";
 
 const DB_NAME = "reverso-offline";
 const DB_VERSION = 1;
@@ -31,6 +31,10 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error);
   });
+}
+
+function byUploadOrder(a: OutboxEntry, b: OutboxEntry): number {
+  return SYNC_ENTITIES.indexOf(a.entity) - SYNC_ENTITIES.indexOf(b.entity) || a.enqueuedAt - b.enqueuedAt;
 }
 
 /**
@@ -67,10 +71,13 @@ export class Outbox {
     return entry;
   }
 
-  /** Oldest pending changes first. */
+  /**
+   * In the order of SYNC_ENTITIES and then oldest first. By date alone, editing a planned session again
+   * would send it after the activity that points to it, and the server would refuse that activity.
+   */
   async peek(limit: number): Promise<OutboxEntry[]> {
     const entries = await promisify(this.db.transaction(STORE).objectStore(STORE).getAll() as IDBRequest<OutboxEntry[]>);
-    return entries.sort((a, b) => a.enqueuedAt - b.enqueuedAt).slice(0, limit);
+    return entries.sort(byUploadOrder).slice(0, limit);
   }
 
   async remove(ids: readonly string[]): Promise<void> {
