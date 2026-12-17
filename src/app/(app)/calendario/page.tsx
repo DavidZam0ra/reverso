@@ -7,6 +7,7 @@ import { windowAround } from "@/domain/calendar/calendar-range";
 import { localDateInTimeZone, parseLocalDate } from "@/domain/shared/local-date";
 import { Page } from "@/ui/Page";
 import { Skeleton } from "@/ui/states";
+import { toSportOptions } from "../_training/sports";
 import { CalendarView } from "./CalendarView";
 
 export const metadata = { title: "Calendario · Reverso" };
@@ -52,7 +53,6 @@ async function Calendar({ user, searchParams }: { user: AuthenticatedUser; searc
     profile.listCatalog(),
     profile.listChosenSports(),
   ]);
-  const mine = new Set(chosen.map(({ sportId }) => sportId));
   return (
     <CalendarView
       // Another window of months starts again, with its own data.
@@ -62,7 +62,7 @@ async function Calendar({ user, searchParams }: { user: AuthenticatedUser; searc
       timeZone={preferences.timezone}
       initialDay={askedDay ?? today}
       initialView={searchParams.vista === "semana" ? "week" : "month"}
-      sports={catalog.map((sport) => ({ ...sport, isMine: mine.has(sport.id) }))}
+      sports={toSportOptions(catalog, chosen)}
       exercises={exercises}
       email={user.email}
       hasAssistant={ai !== null}

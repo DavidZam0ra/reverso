@@ -1,3 +1,4 @@
+import type { PreviousSets } from "@/domain/activities/strength-progress";
 import type { ActivityBlock, StrengthSet } from "@/domain/activities/activity";
 import type { OutcomeReason, PlannedBlock, PeriodKind, RestKind } from "@/domain/calendar/calendar";
 import { formatDuration } from "@/domain/metrics/duration";
@@ -85,6 +86,10 @@ export function describeSet({ reps, weightKg, durationS }: StrengthSet): string 
   const work = reps !== null && weight ? `${reps} × ${weight}` : (weight ?? (reps === null ? null : `${reps} rep.`));
   return [work, durationS === null ? null : `${formatNumber(durationS)} s`].filter(Boolean).join(" · ") || "Hecha";
 }
+
+/** "mar, 5 dic: 8 × 60 kg, 7 × 60 kg" */
+export const describePreviousSets = (previous: PreviousSets | null) =>
+  previous && `${formatShortDay(previous.date)}: ${previous.sets.map(describeSet).join(", ")}`;
 
 export const REASON_LABEL: Record<OutcomeReason, string> = {
   work: "Trabajo",

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import type { Activity, StrengthSet } from "@/domain/activities/activity";
+import { type PreviousSets, previousSetsOf, weightChange } from "@/domain/activities/strength-progress";
 import type { StrengthExercise } from "@/domain/activities/strength-exercise";
 import type { PlannedSession } from "@/domain/calendar/calendar";
 import { formatDuration } from "@/domain/metrics/duration";
 import { calculatePace } from "@/domain/metrics/pace";
 import { summarizeSplits } from "@/domain/metrics/splits";
 import { Tile } from "@/ui/Tile";
-import { describeActivityBlock, describeSet, formatDistance, formatNumber, formatPaceOf, formatSpeed } from "../_training/format";
+import { describeActivityBlock, describeSet, formatDistance, formatNumber, formatPaceOf, formatShortDay, formatSpeed } from "../_training/format";
 import { SplitsChart } from "./SplitsChart";
 import type { SportOption } from "../_training/sports";
 
@@ -15,6 +16,8 @@ interface ActivityDetailProps {
   plan: PlannedSession | null;
   sport: SportOption;
   exercises: readonly StrengthExercise[];
+  /** The others, to see the progress since the last time. */
+  activities: readonly Activity[];
   /** Buttons to change it. */
   children: ReactNode;
 }
@@ -46,7 +49,7 @@ function tilesOf(activity: Activity, { family, extraFields }: SportOption): { la
 }
 
 /** What was really done, with its splits or its sets. */
-export function ActivityDetail({ activity, plan, sport, exercises, children }: ActivityDetailProps) {
+export function ActivityDetail({ activity, plan, sport, exercises, activities, children }: ActivityDetailProps) {
   const tiles = tilesOf(activity, sport);
   return (
     <section aria-label="Hecho" className="flex flex-col gap-md">
@@ -67,18 +70,19 @@ export function ActivityDetail({ activity, plan, sport, exercises, children }: A
           </p>
         );
       })}
-      <StrengthSets sets={activity.sets} exercises={exercises} />
+      <StrengthSets activity={activity} exercises={exercises} activities={activities} />
       {activity.notes ? <p className="break-words whitespace-pre-line text-text-muted">{activity.notes}</p> : null}
       {children}
     </section>
   );
 }
 
-function StrengthSets({ sets, exercises }: { sets: readonly StrengthSet[]; exercises: readonly StrengthExercise[] }) {
-  const byExercise = Map.groupBy(sets, ({ exerciseId }) => exerciseId);
+function StrengthSets({ activity, exercises, activities }: Pick<ActivityDetailProps, "activity" | "exercises" | "activities">) {
+  const byExercise = Map.groupBy(activity.sets, ({ exerciseId }) => exerciseId);
   return [...byExercise].map(([exerciseId, done]) => (
     <div key={exerciseId} className="flex flex-col gap-xs">
       <h3 className="text-title-sm">{exercises.find(({ id }) => id === exerciseId)?.name ?? "Ejercicio"}</h3>
+      <Progress sets={done} previous={previousSetsOf(exerciseId, activity.localDate, activities)} />
       <ol className="num flex flex-col gap-xs text-mono-sm">
         {done.map((set, index) => (
           <li key={index} className="flex flex-wrap gap-x-md">
@@ -91,4 +95,15 @@ function StrengthSets({ sets, exercises }: { sets: readonly StrengthSet[]; exerc
       </ol>
     </div>
   ));
+}
+
+function Progress({ sets, previous }: { sets: readonly StrengthSet[]; previous: PreviousSets | null }) {
+  const change = previous && weightChange(sets, previous.sets);
+  if (!previous || change === null) return null;
+  const day = formatShortDay(previous.date);
+  return (
+    <p className="text-body-sm text-text-muted">
+      {change === 0 ? `Mismo peso que el ${day}` : `${change > 0 ? "+" : "−"}${formatNumber(Math.abs(change))} kg que el ${day}`}
+    </p>
+  );
 }

@@ -54,12 +54,41 @@ test("a person sets up the profile, also without coverage, takes the data and de
     await expect(page.getByText("Aún no has elegido ninguno")).toBeVisible();
   });
 
+  await test.step("create a sport of their own", async () => {
+    await page.getByRole("button", { name: "Elegir deportes" }).click();
+    await page.getByLabel("Buscar deporte").fill("Korfball");
+    await page.getByRole("button", { name: "Crear un deporte" }).click();
+    await page.getByLabel("Tipo (le da el color)").selectOption({ label: "Equipo" });
+    await page.getByRole("button", { name: "Guardar deporte" }).click();
+    await page.getByRole("button", { name: "Korfball, principal" }).click();
+    await page.getByRole("button", { name: "Listo" }).click();
+    await expect(pending).toBeHidden();
+    await page.reload();
+    await expect(chosen).toHaveText("Korfball · principal");
+
+    await page.goto("/calendario");
+    await page.getByRole("button", { name: "Registrar entreno" }).click();
+    await expect(page.getByLabel("Deporte").locator("option:checked")).toHaveText("Korfball");
+
+    await page.goto("/perfil");
+    await page.getByRole("button", { name: "Elegir deportes" }).click();
+    await page.getByRole("button", { name: "Editar Korfball" }).click();
+    await page.getByLabel("Nombre", { exact: true }).fill("Natación");
+    await page.getByRole("button", { name: "Guardar deporte" }).click();
+    await expect(page.getByText("Ese deporte ya está en la lista.")).toBeVisible();
+    await page.getByRole("button", { name: "Quitar deporte" }).click();
+    await page.getByRole("button", { name: "Listo" }).click();
+    await expect(pending).toBeHidden();
+    await page.reload();
+    await expect(page.getByText("Aún no has elegido ninguno")).toBeVisible();
+  });
+
   await test.step("download the data", async () => {
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: "Descargar todos mis datos" }).click();
     const file = JSON.parse(await readFile(await (await download).path(), "utf8")) as Record<string, unknown>;
     expect(file.consents).toHaveLength(2);
-    expect(file).toMatchObject({ email, profiles: [{ display_name: "Ana" }], activities: [], sports: [] });
+    expect(file).toMatchObject({ email, profiles: [{ display_name: "Ana" }], activities: [], sports: [{ name_es: "Korfball", is_active: false }] });
 
     const sheet = page.waitForEvent("download");
     await page.getByRole("link", { name: "Descargar mis entrenos" }).click();

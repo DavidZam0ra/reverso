@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { RecordPayload } from "@/application/sync/record-payloads";
 import { matchPlan, openPlansOf } from "@/domain/activities/plan-link";
+import { previousSetsOf } from "@/domain/activities/strength-progress";
 import type { StrengthExercise } from "@/domain/activities/strength-exercise";
 import type { CalendarData, PlannedSession } from "@/domain/calendar/calendar";
 import type { LocalDate } from "@/domain/shared/local-date";
@@ -20,6 +21,7 @@ import {
   type ActivityBase,
   type ActivityDraft,
 } from "./activity-draft";
+import { describePreviousSets } from "../_training/format";
 import { DraftError } from "./session-draft";
 import { SplitsEditor } from "./SplitsEditor";
 import { SportSelect } from "../_training/SportSelect";
@@ -158,6 +160,7 @@ export function ActivityForm({ base, id, data, sports, exercises, onSave }: Acti
           <StrengthEditor
             exercises={draft.exercises}
             catalog={[...exercises, ...created]}
+            describePrevious={(exerciseId) => describePreviousSets(previousSetsOf(exerciseId, day, data.activities))}
             onChange={(next) => set({ exercises: next })}
             onCreate={createExercise}
           />

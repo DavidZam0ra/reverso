@@ -103,6 +103,20 @@ test("a person records the gym with an exercise of their own", async ({ page, re
   await expect(sheet(page)).toContainText("8 × 62,5 kg");
   await expect(sheet(page)).toContainText("7 × 62,5 kg");
   await expect(sheet(page).getByRole("heading", { name: "Trineo" })).toBeVisible();
+
+  await page.reload();
+  await button(page, "Registrar entreno").click();
+  await page.getByLabel("Deporte").selectOption({ label: "Gimnasio" });
+  await page.getByLabel("Día", { exact: true }).fill(dayFromToday(1));
+  await page.getByText("Añadir detalle").click();
+  await page.getByLabel("Añadir ejercicio").selectOption({ label: "Sentadilla" });
+  const again = page.getByRole("group", { name: "Sentadilla" });
+  await expect(again).toContainText("8 × 62,5 kg, 7 × 62,5 kg");
+  await again.getByLabel("Repeticiones").fill("8");
+  await again.getByLabel("Peso (kg)").fill("65");
+  await saving(page, () => button(page, "Guardar entreno").click());
+  await openSession(page, /Gimnasio/);
+  await expect(sheet(page)).toContainText("+2,5 kg que el");
 });
 
 test("a workout is recorded without coverage", async ({ page, request, context }) => {

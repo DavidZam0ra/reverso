@@ -9,6 +9,8 @@ import { EMPTY_SET, type ExerciseDraft, type SetDraft } from "./activity-draft";
 interface StrengthEditorProps {
   exercises: readonly ExerciseDraft[];
   catalog: readonly StrengthExercise[];
+  /** What was done the last time, such as "5 dic: 8 × 60 kg". Null the first time. */
+  describePrevious: (exerciseId: string) => string | null;
   onChange: (exercises: readonly ExerciseDraft[]) => void;
   /** Adds an exercise of the user's own and returns its id. */
   onCreate: (name: string) => string;
@@ -22,7 +24,7 @@ const MORE_FIELDS: readonly { key: keyof SetDraft; label: string; placeholder: s
   { key: "duration", label: "Tiempo (s)", placeholder: "40" },
 ];
 
-export function StrengthEditor({ exercises, catalog, onChange, onCreate }: StrengthEditorProps) {
+export function StrengthEditor({ exercises, catalog, describePrevious, onChange, onCreate }: StrengthEditorProps) {
   const [newName, setNewName] = useState("");
   const replace = (index: number, exercise: ExerciseDraft) =>
     onChange(exercises.map((current, position) => (position === index ? exercise : current)));
@@ -44,6 +46,7 @@ export function StrengthEditor({ exercises, catalog, onChange, onCreate }: Stren
           key={index}
           prefix={`exercise-${index}`}
           name={catalog.find(({ id }) => id === exercise.exerciseId)?.name ?? "Ejercicio"}
+          previous={describePrevious(exercise.exerciseId)}
           exercise={exercise}
           onChange={(changed) => replace(index, changed)}
           onRemove={() => onChange(exercises.filter((_, position) => position !== index))}
@@ -77,12 +80,13 @@ export function StrengthEditor({ exercises, catalog, onChange, onCreate }: Stren
 interface ExerciseSetsProps {
   prefix: string;
   name: string;
+  previous: string | null;
   exercise: ExerciseDraft;
   onChange: (exercise: ExerciseDraft) => void;
   onRemove: () => void;
 }
 
-function ExerciseSets({ prefix, name, exercise, onChange, onRemove }: ExerciseSetsProps) {
+function ExerciseSets({ prefix, name, previous, exercise, onChange, onRemove }: ExerciseSetsProps) {
   const { sets } = exercise;
   const setSets = (next: readonly SetDraft[]) => onChange({ ...exercise, sets: next });
   const edit = (index: number, change: Partial<SetDraft>) =>
@@ -104,6 +108,7 @@ function ExerciseSets({ prefix, name, exercise, onChange, onRemove }: ExerciseSe
   return (
     <fieldset className="flex flex-col gap-sm rounded-seg border border-border p-md">
       <legend className="px-xs text-title-sm">{name}</legend>
+      {previous ? <p className="text-body-sm text-text-muted">La última vez, {previous}</p> : null}
       {sets.map((_, index) => (
         <div key={index} role="group" aria-label={`Serie ${index + 1}`} className="grid grid-cols-[20px_1fr_1fr] items-end gap-sm">
           <span aria-hidden="true" className="num pb-md text-mono-md text-text-muted">

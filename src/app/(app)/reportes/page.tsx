@@ -8,7 +8,7 @@ import { buildTrainingReport, reportDataRange } from "@/domain/reports/training-
 import { localDateInTimeZone, parseLocalDate } from "@/domain/shared/local-date";
 import { Page } from "@/ui/Page";
 import { Skeleton } from "@/ui/states";
-import { SportBook } from "../_training/sports";
+import { SportBook, toSportOptions } from "../_training/sports";
 import { ReportView } from "./ReportView";
 
 export const metadata = { title: "Reportes · Reverso" };
@@ -47,7 +47,7 @@ async function Report({ user, searchParams }: { user: AuthenticatedUser; searchP
     calendar.listExercises(),
     profile.listCatalog(),
   ]);
-  const sports = new SportBook(catalog.map((sport) => ({ ...sport, isMine: false })), data.customSports);
+  const sports = new SportBook(toSportOptions(catalog, []), data.customSports);
   const report = buildTrainingReport({ kind, day, today, data, isPaced: (id) => sports.get(id).template === "endurance" });
 
   // Only the names the report needs go to the browser, not the whole catalog.

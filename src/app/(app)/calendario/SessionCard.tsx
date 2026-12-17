@@ -23,6 +23,8 @@ interface SessionCardProps extends PlanActionsProps {
   today: LocalDate;
   sports: SportBook;
   exercises: readonly StrengthExercise[];
+  /** Everything loaded, to compare with the last time. */
+  allActivities: readonly Activity[];
   onDoneAsPlanned: (plan: PlannedSession) => void;
   /** Without an activity, it records a new one for this plan. */
   onRecord: (activity?: Activity) => void;
@@ -31,7 +33,7 @@ interface SessionCardProps extends PlanActionsProps {
 
 /** One session: what was planned, what was done and what can be done with it. */
 export function SessionCard(props: SessionCardProps) {
-  const { session, today, sports, exercises, onDoneAsPlanned, onRecord, onOutcome, onRemoveActivity } = props;
+  const { session, today, sports, exercises, allActivities, onDoneAsPlanned, onRecord, onOutcome, onRemoveActivity } = props;
   const { planned, activities } = session;
   const sport = sports.get(session.sportId);
   const { title } = describeSession(session, sport.family);
@@ -50,7 +52,7 @@ export function SessionCard(props: SessionCardProps) {
       </div>
       {planned ? <PlanDetail plan={planned} family={sport.family} /> : null}
       {activities.map((activity) => (
-        <ActivityDetail key={activity.id} activity={activity} plan={planned} sport={sports.get(activity.sportId)} exercises={exercises}>
+        <ActivityDetail key={activity.id} activity={activity} plan={planned} sport={sports.get(activity.sportId)} exercises={exercises} activities={allActivities}>
           <div className="grid grid-cols-2 gap-sm">
             <Button onClick={() => onRecord(activity)}>Editar lo hecho</Button>
             <Button variant="danger" onClick={() => onRemoveActivity(activity)}>

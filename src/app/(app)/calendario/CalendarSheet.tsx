@@ -154,7 +154,7 @@ const judged = (plan: PlannedSession, outcome: Partial<PlannedSession>): Planned
 
 type ContentProps = Omit<CalendarSheetProps, "sheet">;
 
-function SessionSheet({ session, today, timeZone, sports, exercises, onChange, onCommit }: ContentProps & { session: SessionView }) {
+function SessionSheet({ session, data, today, timeZone, sports, exercises, onChange, onCommit }: ContentProps & { session: SessionView }) {
   const { id } = session;
 
   function recordAsPlanned(plan: PlannedSession) {
@@ -175,6 +175,7 @@ function SessionSheet({ session, today, timeZone, sports, exercises, onChange, o
       today={today}
       sports={sports}
       exercises={exercises}
+      allActivities={data.activities}
       onDoneAsPlanned={recordAsPlanned}
       onRecord={(activity) => onChange({ kind: "activity", id: activity?.id ?? null, planId: session.planned?.id ?? null })}
       onOutcome={() => onChange({ kind: "session-outcome", id })}
