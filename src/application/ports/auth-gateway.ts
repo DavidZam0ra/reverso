@@ -29,6 +29,12 @@ export type AuthResult<T = undefined> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly failure: AuthFailure };
 
+/** A sign-in with Google that has started. Only the browser that keeps `state` can finish it. */
+export interface GoogleSignInStart {
+  readonly url: string;
+  readonly state: string;
+}
+
 export interface AuthGateway {
   /** Succeeds for an address that already has an account too, so nobody can find out who uses the app. */
   signUp(credentials: Credentials, verifiedUrl: string): Promise<AuthResult>;
@@ -37,6 +43,15 @@ export interface AuthGateway {
   signOut(session: Pick<SessionCookie, "name" | "value">): Promise<void>;
   /** Null when the session has ended. Throws when the backend cannot answer. */
   authenticate(session: Pick<SessionCookie, "name" | "value">): Promise<AuthenticatedUser | null>;
+  /** False for an account that only signs in with Google. Throws when the backend cannot answer. */
+  hasPassword(session: Pick<SessionCookie, "name" | "value">): Promise<boolean>;
+  /** Asks for the password again before something that cannot be undone. */
+  confirmPassword(session: Pick<SessionCookie, "name" | "value">, password: string): Promise<AuthResult>;
+  /** Whether the backend has Google configured. False when it cannot answer. */
+  isGoogleAvailable(): Promise<boolean>;
+  /** `origin` is this app's: Google's answer comes back to its root. */
+  startGoogleSignIn(origin: string): Promise<AuthResult<GoogleSignInStart>>;
+  finishGoogleSignIn(handle: string, state: string): Promise<AuthResult<SessionCookie>>;
   requestPasswordReset(email: string, resetUrl: string): Promise<AuthResult>;
   resetPassword(token: string, newPassword: string): Promise<AuthResult>;
 }

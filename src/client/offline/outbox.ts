@@ -11,6 +11,7 @@ export interface OutboxEntry extends ClientChange {
 }
 
 export interface NewChange {
+  accountId: string;
   entity: SyncEntity;
   op: ClientChange["op"];
   recordId: string;

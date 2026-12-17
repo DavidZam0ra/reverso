@@ -1,41 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { answerOf, PASSWORD, readEmailLink, signIn, skipWithoutBackend, submit } from "./account-steps";
 
-/** Inbox of the local stack: `aws amplifygen3 local run` delivers every email there. */
-const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
-const PASSWORD = "una-clave-larga-1";
 const NEW_PASSWORD = "otra-clave-larga-2";
 
-test.beforeEach(async ({ request }) => {
-  const isBackendUp = await request.get(`${MAILPIT_URL}/api/v1/info`).then((response) => response.ok(), () => false);
-  test.skip(!isBackendUp, "Needs the local backend: aws amplifygen3 local run");
-});
-
-async function countEmails(request: APIRequestContext, email: string): Promise<number> {
-  const response = await request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}"` } });
-  return ((await response.json()) as { messages: unknown[] }).messages.length;
-}
-
-/** Waits until `email` has received `count` messages and returns the link in the newest one. */
-async function readEmailLink(request: APIRequestContext, email: string, count: number): Promise<string> {
-  await expect.poll(() => countEmails(request, email)).toBe(count);
-  const response = await request.get(`${MAILPIT_URL}/view/latest.txt`, { params: { query: `to:"${email}"` } });
-  const link = /https?:\/\/[^\s<>")\]]+/.exec(await response.text())?.[0];
-  if (!link) throw new Error("The email has no link");
-  return link;
-}
-
-async function submit(page: Page, path: string, button: string, fields: Record<string, string>): Promise<void> {
-  await page.goto(path);
-  for (const [label, value] of Object.entries(fields)) await page.getByLabel(label).fill(value);
-  await page.getByRole("button", { name: button }).click();
-}
-
-/** The form's answer; Next's dev indicator, outside <main>, is a status too. */
-const answerOf = (page: Page) => page.getByRole("main").getByRole("status");
-
-const signIn = (page: Page, email: string, password: string) =>
-  submit(page, "/entrar", "Entrar", { Email: email, Contraseña: password });
+skipWithoutBackend();
 
 test("a person signs up, consents, signs out and recovers the password", async ({ page, request, context }) => {
   test.setTimeout(90_000);

@@ -5,6 +5,7 @@ import { Page } from "@/ui/Page";
 import { PasswordField } from "@/ui/PasswordField";
 import { TextLink } from "@/ui/TextLink";
 import { signUp } from "../actions";
+import { GoogleSignIn } from "../GoogleSignIn";
 
 export const metadata = { title: "Crear cuenta · Reverso" };
 
@@ -12,6 +13,7 @@ export default function SignUpPage() {
   return (
     <Page eyebrow="Reverso" title="Crea tu cuenta">
       <p className="text-text-muted">Tu cuaderno de entrenos, siempre contigo.</p>
+      <GoogleSignIn />
       <ActionForm action={signUp} submitLabel="Crear cuenta">
         <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
         <PasswordField

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { keepGoogleState } from "@/app/_auth/google-state";
 import { HOME_PATH, SIGN_IN_PATH } from "@/app/_auth/routes";
 import { startSession } from "@/app/_auth/session";
 import { firstIssue, formError, formSuccess, pickFields, type FormState } from "@/app/_forms/form-state";
@@ -47,6 +48,14 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (!result.ok) return formError(FAILURE_MESSAGE[result.failure]);
   await startSession(result.value);
   redirect(HOME_PATH);
+}
+
+export async function signInWithGoogle(): Promise<FormState> {
+  const origin = await appUrl("/");
+  const result = await authGateway.startGoogleSignIn(origin);
+  if (!result.ok) return formError(FAILURE_MESSAGE[result.failure]);
+  await keepGoogleState(result.value.state, origin.startsWith("https:"));
+  redirect(result.value.url);
 }
 
 export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {

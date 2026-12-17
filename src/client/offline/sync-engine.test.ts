@@ -12,7 +12,7 @@ function answerAll(result: "applied" | "stale" | "rejected"): SyncTransport {
 
 async function enqueueMany(outbox: Outbox, count: number) {
   for (let index = 0; index < count; index += 1) {
-    await outbox.enqueue({ entity: "user_sports", op: "upsert", recordId: `r${index}`, payload: {} }, new Date(index));
+    await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "upsert", recordId: `r${index}`, payload: {} }, new Date(index));
   }
 }
 

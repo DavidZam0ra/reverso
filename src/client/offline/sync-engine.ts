@@ -18,8 +18,8 @@ export interface FlushReport {
   offline: boolean;
 }
 
-function toClientChange({ id, entity, op, recordId, payload, clientUpdatedAt }: OutboxEntry): ClientChange {
-  return { id, entity, op, recordId, payload, clientUpdatedAt };
+function toClientChange({ id, accountId, entity, op, recordId, payload, clientUpdatedAt }: OutboxEntry): ClientChange {
+  return { id, accountId, entity, op, recordId, payload, clientUpdatedAt };
 }
 
 /**

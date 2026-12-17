@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { accountsOf, authGateway } from "@/app/composition";
-import type { AuthenticatedUser, SessionCookie } from "@/application/ports/auth-gateway";
+import type { AuthenticatedUser, AuthResult, SessionCookie } from "@/application/ports/auth-gateway";
 import { hasRequiredConsents } from "@/domain/account/consent";
 import { isSessionCookieName, sessionCookieOptions } from "@/infrastructure/auth/session-cookie";
 import { CONSENT_PATH, SIGN_IN_PATH } from "./routes";
@@ -39,6 +39,22 @@ export const getUser = cache(async (): Promise<AuthenticatedUser | null> => {
 export const hasAccepted = cache(async (user: AuthenticatedUser): Promise<boolean> =>
   hasRequiredConsents(await accountsOf(user).listConsents()),
 );
+
+/** For route handlers, which answer with a status instead of a redirect. */
+export async function getAccount(): Promise<AuthenticatedUser | null> {
+  const user = await getUser();
+  return user && (await hasAccepted(user)) ? user : null;
+}
+
+export async function hasPassword(): Promise<boolean> {
+  const session = await readSession();
+  return session ? authGateway.hasPassword(session) : false;
+}
+
+export async function confirmPassword(password: string): Promise<AuthResult> {
+  const session = await readSession();
+  return session ? authGateway.confirmPassword(session, password) : { ok: false, failure: "invalid_credentials" };
+}
 
 /** For the consent screen only: signed in, with or without consent. */
 export async function requireUser(): Promise<AuthenticatedUser> {

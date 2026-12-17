@@ -8,6 +8,12 @@ import { isSessionCookieName, SESSION_MAX_AGE_SECONDS, sessionCookieOptions } fr
  * is valid or that the user gave consent: requireAccount() does, in every private page and action.
  */
 export function proxy(request: NextRequest) {
+  // Amplify sends Google's answer to the root, and only a route handler can store the session.
+  const { pathname, search, searchParams } = request.nextUrl;
+  if (pathname === "/" && (searchParams.has("amplifygen3_resume") || searchParams.has("amplifygen3_mode"))) {
+    return NextResponse.rewrite(new URL(`/api/auth/google${search}`, request.url));
+  }
+
   const session = request.cookies.getAll().find(({ name, value }) => isSessionCookieName(name) && value !== "");
   if (!session && !isPublicPath(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL(SIGN_IN_PATH, request.url));

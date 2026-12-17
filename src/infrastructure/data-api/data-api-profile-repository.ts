@@ -1,0 +1,55 @@
+import { z } from "zod";
+import type { ProfileRepository } from "@/application/ports/profile-repository";
+import type { CoachUsage } from "@/domain/account/coach-usage";
+import { SPORT_FAMILIES } from "@/domain/sports/sport-family";
+import type { DataApi } from "./data-api";
+
+const preferenceRows = z.tuple([z.object({ display_name: z.string().nullable(), timezone: z.string() })]);
+const sportRows = z.array(z.object({ id: z.uuid(), name_es: z.string(), family: z.enum(SPORT_FAMILIES) }));
+const chosenRows = z.array(z.object({ sport_id: z.uuid(), is_primary: z.boolean() }));
+const usageRows = z.array(z.object({ input_tokens: z.number(), output_tokens: z.number() }));
+const planRows = z.tuple([
+  z.object({
+    plans: z.object({
+      name: z.string(),
+      ai_monthly_quota_tokens: z.number(),
+      ai_monthly_quota_requests: z.number(),
+    }),
+  }),
+]);
+
+export class DataApiProfileRepository implements ProfileRepository {
+  constructor(private readonly api: DataApi) {}
+
+  async getPreferences() {
+    const [row] = preferenceRows.parse(await this.api.request("profiles?select=display_name,timezone"));
+    return { displayName: row.display_name, timezone: row.timezone };
+  }
+
+  async listCatalog() {
+    const rows = sportRows.parse(await this.api.request("sports?select=id,name_es,family&order=name_es"));
+    return rows.map(({ id, name_es, family }) => ({ id, name: name_es, family }));
+  }
+
+  async listChosenSports() {
+    const rows = chosenRows.parse(await this.api.request("user_sports?select=sport_id,is_primary&deleted_at=is.null"));
+    return rows.map(({ sport_id, is_primary }) => ({ sportId: sport_id, isPrimary: is_primary }));
+  }
+
+  async getCoachUsage(since: Date): Promise<CoachUsage> {
+    const [plan, usage] = await Promise.all([
+      this.api.request("subscriptions?select=plans(name,ai_monthly_quota_tokens,ai_monthly_quota_requests)"),
+      // One read returns up to 1,000 rows, far over the monthly requests of the free plan.
+      this.api.request(`ai_usage?select=input_tokens,output_tokens&created_at=gte.${since.toISOString()}`),
+    ]);
+    const [{ plans }] = planRows.parse(plan);
+    const rows = usageRows.parse(usage);
+    return {
+      planName: plans.name,
+      usedTokens: rows.reduce((total, row) => total + row.input_tokens + row.output_tokens, 0),
+      usedRequests: rows.length,
+      quotaTokens: plans.ai_monthly_quota_tokens,
+      quotaRequests: plans.ai_monthly_quota_requests,
+    };
+  }
+}

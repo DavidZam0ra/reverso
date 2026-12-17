@@ -12,15 +12,16 @@ describe("Outbox", () => {
   afterEach(() => outbox.close());
 
   it("keeps changes in the order they were made", async () => {
-    await outbox.enqueue({ entity: "user_sports", op: "upsert", recordId: "a", payload: {} }, new Date(1000));
-    await outbox.enqueue({ entity: "user_sports", op: "upsert", recordId: "b", payload: {} }, new Date(2000));
+    await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "upsert", recordId: "a", payload: {} }, new Date(1000));
+    await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "upsert", recordId: "b", payload: {} }, new Date(2000));
 
     expect((await outbox.peek(10)).map((entry) => entry.recordId)).toEqual(["a", "b"]);
   });
 
   it("replaces a pending change to the same record with the newer one", async () => {
-    await outbox.enqueue({ entity: "profile_preferences", op: "upsert", recordId: "me", payload: { units: "metric" } });
+    await outbox.enqueue({ accountId: "ana", entity: "profile_preferences", op: "upsert", recordId: "me", payload: { units: "metric" } });
     const newer = await outbox.enqueue({
+      accountId: "ana",
       entity: "profile_preferences",
       op: "upsert",
       recordId: "me",
@@ -33,15 +34,15 @@ describe("Outbox", () => {
   });
 
   it("does not merge the same record id across entities", async () => {
-    await outbox.enqueue({ entity: "profile_preferences", op: "upsert", recordId: "x", payload: {} });
-    await outbox.enqueue({ entity: "user_sports", op: "upsert", recordId: "x", payload: {} });
+    await outbox.enqueue({ accountId: "ana", entity: "profile_preferences", op: "upsert", recordId: "x", payload: {} });
+    await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "upsert", recordId: "x", payload: {} });
 
     expect(await outbox.count()).toBe(2);
   });
 
   it("removes confirmed changes and counts attempts on the rest", async () => {
-    const first = await outbox.enqueue({ entity: "user_sports", op: "upsert", recordId: "a", payload: {} });
-    const second = await outbox.enqueue({ entity: "user_sports", op: "delete", recordId: "b", payload: {} });
+    const first = await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "upsert", recordId: "a", payload: {} });
+    const second = await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "delete", recordId: "b", payload: {} });
 
     await outbox.remove([first.id]);
     await outbox.recordAttempt([second.id]);
@@ -50,7 +51,7 @@ describe("Outbox", () => {
   });
 
   it("clears everything", async () => {
-    await outbox.enqueue({ entity: "user_sports", op: "upsert", recordId: "a", payload: {} });
+    await outbox.enqueue({ accountId: "ana", entity: "user_sports", op: "upsert", recordId: "a", payload: {} });
     await outbox.clear();
 
     expect(await outbox.count()).toBe(0);
