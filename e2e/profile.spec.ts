@@ -56,10 +56,14 @@ test("a person sets up the profile, also without coverage, takes the data and de
 
   await test.step("download the data", async () => {
     const download = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Descargar mis datos" }).click();
+    await page.getByRole("link", { name: "Descargar todos mis datos" }).click();
     const file = JSON.parse(await readFile(await (await download).path(), "utf8")) as Record<string, unknown>;
     expect(file.consents).toHaveLength(2);
     expect(file).toMatchObject({ email, profiles: [{ display_name: "Ana" }], activities: [], sports: [] });
+
+    const sheet = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Descargar mis entrenos" }).click();
+    expect(await readFile(await (await sheet).path(), "utf8")).toMatch(/^\uFEFFFecha;Deporte;/);
   });
 
   await test.step("delete the account", async () => {

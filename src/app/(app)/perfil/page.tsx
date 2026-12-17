@@ -16,6 +16,8 @@ import { SportsCard } from "./SportsCard";
 
 export const metadata = { title: "Perfil · Reverso" };
 
+const DOWNLOAD_LINK = "inline-flex min-h-touch items-center self-start text-text underline underline-offset-4";
+
 export default async function ProfilePage() {
   const user = await requireAccount();
   return (
@@ -65,13 +67,12 @@ async function ProfileSections({ user }: { user: AuthenticatedUser }) {
         </p>
       </Card>
       <Card title="Privacidad y datos">
-        {/* A plain link: next/link would try to open the file as a page. */}
-        <a
-          href="/api/me/export"
-          download
-          className="inline-flex min-h-touch items-center self-start text-text underline underline-offset-4"
-        >
-          Descargar mis datos (JSON)
+        {/* Plain links: next/link would try to open the files as pages. */}
+        <a href="/api/me/trainings" download className={DOWNLOAD_LINK}>
+          Descargar mis entrenos (hoja de cálculo)
+        </a>
+        <a href="/api/me/export" download className={DOWNLOAD_LINK}>
+          Descargar todos mis datos (JSON)
         </a>
         <TextLink href="/privacidad">Política de privacidad</TextLink>
         <DeleteAccount hasPassword={canConfirmWithPassword} />

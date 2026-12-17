@@ -67,7 +67,7 @@ const sessionRow = z
     outcomeReasonCategory: row.outcome_reason_category,
   }));
 
-const activityRow = z
+export const activityRow = z
   .object({
     id: z.uuid(),
     planned_session_id: text,
@@ -204,10 +204,10 @@ const restRow = z
 const SESSION_COLUMNS =
   "id,local_date,sport_id,title,structure,target_duration_s,target_distance_m,target_pace_s_per_km,notes,goal_id,outcome_override,outcome_reason,outcome_reason_category";
 
-const ACTIVITY_COLUMNS =
+export const ACTIVITY_COLUMNS =
   "id,planned_session_id,local_date,sport_id,title,started_at,timezone,duration_s,distance_m,elevation_gain_m,avg_hr,max_hr,rpe,feeling,notes,extra,source,external_id," +
   "activity_blocks(label,rest_s,activity_reps(distance_m,duration_s,avg_hr)),strength_sets(exercise_id,reps,weight_kg,duration_s,rpe,rest_s)";
-const DETAIL_ORDER = "activity_blocks.order=position&activity_blocks.activity_reps.order=position&strength_sets.order=position";
+export const ACTIVITY_DETAIL_ORDER = "activity_blocks.order=position&activity_blocks.activity_reps.order=position&strength_sets.order=position";
 
 const GOAL_COLUMNS =
   "id,sport_id,name,event_date,start_date,distance_m,target_time_s,priority,status,result_time_s,goal_milestones(description,due_date,achieved_at)";
@@ -227,7 +227,7 @@ export class DataApiCalendarRepository implements CalendarRepository {
       this.read(sessionRow, `planned_sessions?select=${SESSION_COLUMNS}&${inRange}`),
       this.read(
         activityRow,
-        `activities?select=${ACTIVITY_COLUMNS}&${inRange.replace("position", "started_at")}&${DETAIL_ORDER}`,
+        `activities?select=${ACTIVITY_COLUMNS}&${inRange.replace("position", "started_at")}&${ACTIVITY_DETAIL_ORDER}`,
       ),
       this.read(
         periodRow,
