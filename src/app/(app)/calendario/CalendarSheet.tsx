@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { stableId } from "@/client/offline/stable-id";
 import { type Activity, emptyActivity } from "@/domain/activities/activity";
 import { activityAsPlanned } from "@/domain/activities/plan-link";
 import type { StrengthExercise } from "@/domain/activities/strength-exercise";
@@ -8,6 +10,7 @@ import { BottomSheet } from "@/ui/BottomSheet";
 import type { ActivityBase } from "./activity-draft";
 import { ActivityForm } from "./ActivityForm";
 import { type Commit, removal, removeRecord, saveRecord, upsert } from "./calendar-commits";
+import { FileImport } from "./FileImport";
 import { formatShortDay } from "./format";
 import { MoveForm } from "./MoveForm";
 import { OutcomeForm } from "./OutcomeForm";
@@ -41,6 +44,7 @@ function titleOf(sheet: Sheet): string {
 
 interface CalendarSheetProps {
   sheet: Sheet | null;
+  accountId: string;
   data: CalendarData;
   sessions: readonly SessionView[];
   day: LocalDate;
@@ -180,29 +184,48 @@ function withoutId({ id: _id, ...activity }: Activity): ActivityBase {
   return activity;
 }
 
-function ActivitySheet({ sheet, data, day, timeZone, sports, exercises, onCommit }: ContentProps & { sheet: Extract<Sheet, { kind: "activity" }> }) {
+function ActivitySheet({ sheet, accountId, data, day, timeZone, sports, exercises, onCommit }: ContentProps & { sheet: Extract<Sheet, { kind: "activity" }> }) {
   const saved = data.activities.find(({ id }) => id === sheet.id);
   const plan = data.sessions.find(({ id }) => id === sheet.planId);
+  const [imported, setImported] = useState<ActivityBase | null>(null);
   const fromScratch = () =>
     emptyActivity({ localDate: day, sportId: sports.mine[0]?.id ?? "", timezone: timeZone, source: "manual" });
-  return (
+  // A file knows better than the plan what was done; the plan still says which session it was.
+  const ofPlan = plan ? activityAsPlanned(plan, timeZone) : fromScratch();
+  const fromFile = imported && {
+    ...imported,
+    sportId: imported.sportId || ofPlan.sportId,
+    plannedSessionId: ofPlan.plannedSessionId,
+  };
+  const form = (
     <ActivityForm
-      base={saved ? withoutId(saved) : (plan ? activityAsPlanned(plan, timeZone) : fromScratch())}
+      // The form keeps its own draft, so a file starts another one.
+      key={imported?.externalId ?? "typed"}
+      base={saved ? withoutId(saved) : (fromFile ?? ofPlan)}
       id={saved?.id}
       data={data}
       sports={sports}
       exercises={exercises}
-      onSave={(payload, created) => {
+      onSave={async (payload, created) => {
         const cleared = withoutMissed(data.sessions.find(({ id }) => id === payload.plannedSessionId));
+        const newId = payload.externalId ? await stableId(accountId, payload.externalId) : crypto.randomUUID();
         onCommit({
           edits: [
             ...created.map((exercise) => saveRecord("strength_exercises", exercise)),
             ...(cleared ? [saveRecord("planned_sessions", cleared)] : []),
-            upsert("activities", saved?.id ?? crypto.randomUUID(), payload),
+            upsert("activities", saved?.id ?? newId, payload),
           ],
           day: payload.localDate,
         });
       }}
     />
+  );
+  return saved ? (
+    form
+  ) : (
+    <div className="flex flex-col gap-lg">
+      {imported ? null : <FileImport timeZone={timeZone} sports={sports} activities={data.activities} onRead={setImported} />}
+      {form}
+    </div>
   );
 }

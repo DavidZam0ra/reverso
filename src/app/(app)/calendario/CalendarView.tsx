@@ -18,6 +18,7 @@ import { CalendarSheet, type Sheet } from "./CalendarSheet";
 import type { Commit } from "./calendar-commits";
 import { DayCell } from "./DayCell";
 import { DayDetail } from "./DayDetail";
+import { loadFileReader } from "./FileImport";
 import { formatMonth, formatShortDay, WEEKDAYS } from "./format";
 import { SportBook, type SportOption } from "./sports";
 import { SummaryLine } from "./SummaryLine";
@@ -54,7 +55,11 @@ export function CalendarView(props: CalendarViewProps) {
   const book = new SportBook(sports, data.customSports);
 
   const { accountId } = source;
-  useEffect(() => keepCalendarPage(accountId), [accountId]);
+  useEffect(() => {
+    keepCalendarPage(accountId);
+    // Asked for now, it is already on the device when a file is opened without coverage.
+    void loadFileReader().catch(() => undefined);
+  }, [accountId]);
 
   const isMonth = view === "month";
   const visible = rangeOf(view, selected);
@@ -84,8 +89,11 @@ export function CalendarView(props: CalendarViewProps) {
   function commit({ edits, undo: nextUndo, day }: Commit) {
     setSheet(null);
     setUndo(nextUndo);
-    void save(edits);
-    if (day) goTo(day);
+    const saved = save(edits);
+    if (!day) return;
+    if (contains(range, rangeOf(view, day))) goTo(day);
+    // Other months come from the server, which has to have the change first.
+    else void saved.then(() => goTo(day));
   }
 
   return (
@@ -156,6 +164,7 @@ export function CalendarView(props: CalendarViewProps) {
       <UndoBar message={undo?.message ?? ""} onUndo={() => undo && commit({ edits: undo.edits })} onClose={() => setUndo(undefined)} />
       <CalendarSheet
         sheet={sheet}
+        accountId={accountId}
         data={data}
         today={today}
         timeZone={timeZone}

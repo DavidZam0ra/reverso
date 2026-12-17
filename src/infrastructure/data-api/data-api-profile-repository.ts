@@ -19,6 +19,8 @@ const sportRows = z.array(
             .transform(({ key, type, label_es }) => ({ key, type, label: label_es })),
         )
         .catch([]),
+      fit_sport: z.string().nullable(),
+      fit_sub_sport: z.string().nullable(),
       owner_user_id: z.string().nullable(),
     })
     .transform((row) => ({
@@ -27,6 +29,7 @@ const sportRows = z.array(
       family: row.family,
       template: row.template,
       extraFields: row.extra_fields,
+      fit: row.fit_sport ? { sport: row.fit_sport, subSport: row.fit_sub_sport ?? "generic" } : null,
       isCustom: row.owner_user_id !== null,
     })),
 );
@@ -51,7 +54,7 @@ export class DataApiProfileRepository implements ProfileRepository {
   }
 
   async listCatalog() {
-    const columns = "id,name_es,family,template,extra_fields,owner_user_id";
+    const columns = "id,name_es,family,template,extra_fields,fit_sport,fit_sub_sport,owner_user_id";
     return sportRows.parse(await this.api.request(`sports?select=${columns}&is_active=is.true&order=name_es`));
   }
 

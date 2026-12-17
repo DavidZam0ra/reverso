@@ -12,6 +12,7 @@ const fromCustom = ({ id, name, family, template }: CustomSport): SportOption =>
   family,
   template,
   extraFields: [],
+  fit: null,
   isCustom: true,
   isMine: true,
 });
@@ -36,6 +37,7 @@ export class SportBook {
         family: "other",
         template: "basic",
         extraFields: [],
+        fit: null,
         isCustom: false,
         isMine: false,
       }

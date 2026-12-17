@@ -44,7 +44,7 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 - [x] Marcar como no hecha con motivo.
 - [x] Periodos (vacaciones, viajes) y reglas de descanso.
 - [ ] **Captura por voz o texto**: transcripción → extracción con LLM → pantalla "Lo que he entendido" → guardar. Reutilizar el patrón de Blurt.
-- [ ] Importar archivos .FIT/GPX.
+- [x] Importar archivos .FIT, .GPX y .TCX (lector propio: la licencia del SDK de Garmin obliga a quien lo usa).
 - [x] Registrar y planificar sin cobertura: añadir esas entidades a `/api/sync` y a `apply_client_changes`.
 - [ ] Exportar también los entrenamientos en CSV.
 - [ ] Garmin (API Personal) + sincronización por cron; enlazar la actividad importada con la planificada del día. Al borrar la cuenta hay que revocar el acceso (`AmplifyAccountEraser`).

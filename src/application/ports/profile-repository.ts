@@ -1,4 +1,5 @@
 import type { CoachUsage } from "@/domain/account/coach-usage";
+import type { FitSport } from "@/domain/activities/imported-workout";
 import type { RecordingTemplate, SportFamily } from "@/domain/sports/sport-family";
 
 export interface Preferences {
@@ -19,6 +20,8 @@ export interface CatalogSport {
   readonly family: SportFamily;
   readonly template: RecordingTemplate;
   readonly extraFields: readonly ExtraField[];
+  /** Its name in the files of the watches. */
+  readonly fit: FitSport | null;
   /** Made by the user. */
   readonly isCustom: boolean;
 }

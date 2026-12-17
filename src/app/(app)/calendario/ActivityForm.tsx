@@ -34,7 +34,7 @@ interface ActivityFormProps {
   sports: SportBook;
   exercises: readonly StrengthExercise[];
   /** `created` are exercises made in this form, which have to be saved first. */
-  onSave: (payload: RecordPayload<"activities">, created: readonly StrengthExercise[]) => void;
+  onSave: (payload: RecordPayload<"activities">, created: readonly StrengthExercise[]) => void | Promise<void>;
 }
 
 const NO_PLAN = "none";
@@ -105,7 +105,7 @@ export function ActivityForm({ base, id, data, sports, exercises, onSave }: Acti
     event.preventDefault();
     try {
       const payload = readActivityDraft(draft, sport, base, planId);
-      onSave(payload, created.filter((exercise) => payload.sets.some(({ exerciseId }) => exerciseId === exercise.id)));
+      void onSave(payload, created.filter((exercise) => payload.sets.some(({ exerciseId }) => exerciseId === exercise.id)));
     } catch (problem) {
       if (!(problem instanceof DraftError)) throw problem;
       setError(problem.message);

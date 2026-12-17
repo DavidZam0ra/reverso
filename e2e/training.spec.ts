@@ -130,3 +130,36 @@ test("a workout is recorded without coverage", async ({ page, request, context }
   await openSession(page, /Golf/);
   await expect(sheet(page)).toContainText("18");
 });
+
+test("a watch file fills in the workout, once", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  await openNewAccount(page, request);
+  await plan(page, "Correr");
+  await saving(page, () => button(page, "Añadir al calendario").click());
+
+  const start = new Date();
+  const points = Array.from(
+    { length: 11 },
+    (_, index) =>
+      `<trkpt lat="${39.47 + index * 0.001}" lon="-0.37"><ele>${10 + index}</ele><time>${new Date(start.getTime() + index * 30_000).toISOString()}</time></trkpt>`,
+  );
+  const gpx = `<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Rodaje</name><type>running</type><trkseg>${points.join("")}</trkseg></trk></gpx>`;
+  const file = { name: "rodaje.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(gpx) };
+
+  await button(page, "Registrar entreno").click();
+  await page.getByLabel("Subir archivo del reloj").setInputFiles({ ...file, buffer: Buffer.from("<html></html>") });
+  await expect(page.getByText("No hemos podido leer ese archivo")).toBeVisible();
+  await page.getByLabel("Subir archivo del reloj").setInputFiles(file);
+  await expect(page.getByLabel("Duración (min)")).toHaveValue("5:00");
+  await expect(page.getByLabel("Qué hiciste")).toHaveValue("Rodaje");
+  await saving(page, () => button(page, "Guardar entreno").click());
+  await page.reload();
+  await expect(chosenDay(page)).toHaveAccessibleName(/hoy: Correr, hecha/);
+  await openSession(page, /Correr/);
+  await expect(sheet(page)).toContainText("1,11 km");
+
+  await button(page, "Cerrar").click();
+  await button(page, "Registrar entreno").click();
+  await page.getByLabel("Subir archivo del reloj").setInputFiles(file);
+  await expect(page.getByText("Ese entreno ya está en tu calendario.")).toBeVisible();
+});
