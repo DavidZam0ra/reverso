@@ -31,33 +31,50 @@ export interface ActivityFacts {
   readonly reps?: number | null;
 }
 
-/** A planned session, an activity, or both when they are linked. Callers leave out deleted records. */
+/**
+ * A planned session with the activities linked to it (several when the watch split the workout),
+ * or activities without a plan. Callers leave out deleted records.
+ */
 export type PlanAndReality =
-  | { readonly planned: PlannedSessionFacts; readonly activity?: ActivityFacts | null }
-  | { readonly planned?: null; readonly activity: ActivityFacts };
+  | { readonly planned: PlannedSessionFacts; readonly activities: readonly ActivityFacts[] }
+  | {
+      readonly planned: null;
+      readonly activities: readonly [ActivityFacts, ...ActivityFacts[]];
+    };
 
 /**
  * Derives the status of a session (docs/modelo-datos.md §3). `today` is the user's calendar day.
  * A session planned for today without an activity is still `planned`: the day is not over.
  */
 export function deriveSessionStatus(
-  { planned, activity }: PlanAndReality,
+  { planned, activities }: PlanAndReality,
   today: LocalDate,
 ): SessionStatus {
   if (!planned) return "extra";
   if (planned.outcomeOverride) return planned.outcomeOverride;
-  if (activity) return deviatesFromPlan(planned, activity) ? "modified" : "done";
-  return planned.localDate < today ? "missed" : "planned";
+  if (activities.length === 0) return planned.localDate < today ? "missed" : "planned";
+  return deviatesFromPlan(planned, activities) ? "modified" : "done";
 }
 
 /** Only compares what both sides know: missing detail is never a deviation. */
-function deviatesFromPlan(planned: PlannedSessionFacts, activity: ActivityFacts): boolean {
+function deviatesFromPlan(
+  planned: PlannedSessionFacts,
+  activities: readonly ActivityFacts[],
+): boolean {
   return (
-    planned.localDate !== activity.localDate ||
-    planned.sportId !== activity.sportId ||
-    hasDifferentReps(planned.targetReps, activity.reps) ||
-    hasDifferentDistance(planned.targetDistanceM, activity.distanceM)
+    activities.some((activity) => activity.localDate !== planned.localDate) ||
+    activities.some((activity) => activity.sportId !== planned.sportId) ||
+    hasDifferentReps(planned.targetReps, sumIfKnown(activities.map(({ reps }) => reps))) ||
+    hasDifferentDistance(
+      planned.targetDistanceM,
+      sumIfKnown(activities.map(({ distanceM }) => distanceM)),
+    )
   );
+}
+
+/** Null when any part is unknown: a partial sum would look like a shorter workout. */
+function sumIfKnown(parts: readonly (number | null | undefined)[]): number | null {
+  return parts.every(isPositive) ? parts.reduce((sum, part) => sum + part, 0) : null;
 }
 
 function hasDifferentReps(target: number | null | undefined, actual: number | null | undefined) {
