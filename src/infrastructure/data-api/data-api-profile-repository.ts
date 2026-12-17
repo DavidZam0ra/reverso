@@ -34,7 +34,7 @@ const sportRows = z.array(
     })),
 );
 const chosenRows = z.array(z.object({ sport_id: z.uuid(), is_primary: z.boolean() }));
-const usageRows = z.array(z.object({ input_tokens: z.number(), output_tokens: z.number() }));
+const usageRows = z.array(z.object({ feature: z.string(), input_tokens: z.number(), output_tokens: z.number() }));
 const planRows = z.tuple([
   z.object({
     plans: z.object({
@@ -67,14 +67,15 @@ export class DataApiProfileRepository implements ProfileRepository {
     const [plan, usage] = await Promise.all([
       this.api.request("subscriptions?select=plans(name,ai_monthly_quota_tokens,ai_monthly_quota_requests)"),
       // One read returns up to 1,000 rows, far over the monthly requests of the free plan.
-      this.api.request(`ai_usage?select=input_tokens,output_tokens&created_at=gte.${since.toISOString()}`),
+      this.api.request(`ai_usage?select=feature,input_tokens,output_tokens&created_at=gte.${since.toISOString()}`),
     ]);
     const [{ plans }] = planRows.parse(plan);
     const rows = usageRows.parse(usage);
     return {
       planName: plans.name,
       usedTokens: rows.reduce((total, row) => total + row.input_tokens + row.output_tokens, 0),
-      usedRequests: rows.length,
+      // A voice note is transcribed and then read: it is one request.
+      usedRequests: rows.filter(({ feature }) => feature !== "transcribe").length,
       quotaTokens: plans.ai_monthly_quota_tokens,
       quotaRequests: plans.ai_monthly_quota_requests,
     };

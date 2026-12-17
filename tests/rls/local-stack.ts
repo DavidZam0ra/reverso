@@ -21,7 +21,8 @@ function readLocalEndpoint(): string {
   return local.endpoint;
 }
 
-const endpoint = readLocalEndpoint();
+export const LOCAL_ENDPOINT = readLocalEndpoint();
+const endpoint = LOCAL_ENDPOINT;
 const auth = createServerAdmin({ baseUrl: `${endpoint}/auth` });
 
 export interface TestUser {

@@ -20,6 +20,12 @@ export default function PrivacyPage() {
       <Card title="Dónde">
         <p>En servidores de Amazon Web Services en la Unión Europea (Estocolmo).</p>
       </Card>
+      <Card title="Inteligencia artificial">
+        <p>
+          Solo si la usas. Tus notas de voz o de texto, y lo que preguntes al coach con los datos que necesita para
+          responder, se envían a Groq, en Estados Unidos. No enviamos tu nombre ni tu email, y no guardamos los audios.
+        </p>
+      </Card>
       <Card title="Tus derechos">
         <p>Desde tu perfil puedes descargar tus datos y borrar tu cuenta con todo su contenido.</p>
       </Card>

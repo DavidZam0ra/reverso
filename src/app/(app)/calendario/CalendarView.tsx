@@ -16,6 +16,7 @@ import { UndoBar } from "@/ui/UndoBar";
 import { CalendarLegend } from "./CalendarLegend";
 import { CalendarSheet, type Sheet } from "./CalendarSheet";
 import type { Commit } from "./calendar-commits";
+import { CaptureBar } from "./CaptureBar";
 import { DayCell } from "./DayCell";
 import { DayDetail } from "./DayDetail";
 import { loadFileReader } from "./FileImport";
@@ -40,10 +41,12 @@ interface CalendarViewProps {
   sports: readonly SportOption[];
   exercises: readonly StrengthExercise[];
   email: string;
+  /** Without it there is no one to read the notes, so the bar is not shown. */
+  hasAssistant: boolean;
 }
 
 export function CalendarView(props: CalendarViewProps) {
-  const { source, serverToday, timeZone, initialDay, initialView, sports, exercises, email } = props;
+  const { source, serverToday, timeZone, initialDay, initialView, sports, exercises, email, hasAssistant } = props;
   const router = useRouter();
   const { range, data, message, save } = useCalendar(source);
   const today = useToday(serverToday, timeZone);
@@ -161,6 +164,13 @@ export function CalendarView(props: CalendarViewProps) {
           />
         ) : null}
       </div>
+      {hasAssistant ? (
+        <CaptureBar
+          accountId={accountId}
+          onWrite={() => setSheet({ kind: "capture", id: null, isRecording: false })}
+          onSpeak={() => setSheet({ kind: "capture", id: null, isRecording: true })}
+        />
+      ) : null}
       <UndoBar message={undo?.message ?? ""} onUndo={() => undo && commit({ edits: undo.edits })} onClose={() => setUndo(undefined)} />
       <CalendarSheet
         sheet={sheet}

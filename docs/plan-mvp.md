@@ -43,7 +43,7 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 - [x] Ficha de sesión: plan frente a hecho, gráfica de parciales y notas.
 - [x] Marcar como no hecha con motivo.
 - [x] Periodos (vacaciones, viajes) y reglas de descanso.
-- [ ] **Captura por voz o texto**: transcripción → extracción con LLM → pantalla "Lo que he entendido" → guardar. Reutilizar el patrón de Blurt.
+- [x] **Captura por voz o texto**: transcripción → extracción con LLM → "Lo que he entendido" → guardar. Probada con un servicio falso; falta probarla con Groq de verdad (`GROQ_API_KEY`).
 - [x] Importar archivos .FIT, .GPX y .TCX (lector propio: la licencia del SDK de Garmin obliga a quien lo usa).
 - [x] Registrar y planificar sin cobertura: añadir esas entidades a `/api/sync` y a `apply_client_changes`.
 - [x] Exportar también los entrenamientos en CSV.
@@ -61,7 +61,7 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 - [ ] Objetivos con hitos, barra de progreso y estado en línea / por debajo / por encima.
 - [ ] Chat del coach con herramientas sobre la BD, propuestas aceptables y límites.
-- [ ] Cuotas de IA por plan, registro en `ai_usage` y tope de gasto global.
+- [x] Cuotas de IA por plan, registro en `ai_usage` y tope de gasto global.
 
 ## Fase 4: más adelante
 

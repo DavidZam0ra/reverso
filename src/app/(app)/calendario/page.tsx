@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requireAccount } from "@/app/_auth/session";
 import { ProfileLink } from "@/app/_shell/ProfileLink";
-import { calendarOf, profileOf } from "@/app/composition";
+import { ai, calendarOf, profileOf } from "@/app/composition";
 import type { AuthenticatedUser } from "@/application/ports/auth-gateway";
 import { windowAround } from "@/domain/calendar/calendar-range";
 import { localDateInTimeZone, parseLocalDate } from "@/domain/shared/local-date";
@@ -65,6 +65,7 @@ async function Calendar({ user, searchParams }: { user: AuthenticatedUser; searc
       sports={catalog.map((sport) => ({ ...sport, isMine: mine.has(sport.id) }))}
       exercises={exercises}
       email={user.email}
+      hasAssistant={ai !== null}
     />
   );
 }

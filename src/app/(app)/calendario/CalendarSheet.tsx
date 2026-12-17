@@ -9,7 +9,8 @@ import type { LocalDate } from "@/domain/shared/local-date";
 import { BottomSheet } from "@/ui/BottomSheet";
 import type { ActivityBase } from "./activity-draft";
 import { ActivityForm } from "./ActivityForm";
-import { type Commit, removal, removeRecord, saveRecord, upsert } from "./calendar-commits";
+import { activityEdits, type Commit, removal, removeRecord, saveRecord, upsert, withoutMissed } from "./calendar-commits";
+import { CaptureSheet } from "./CaptureSheet";
 import { FileImport } from "./FileImport";
 import { formatShortDay } from "./format";
 import { MoveForm } from "./MoveForm";
@@ -24,7 +25,8 @@ import type { SportBook } from "./sports";
 export type Sheet =
   | { kind: "session" | "session-move" | "session-outcome"; id: string }
   | { kind: "session-form" | "period" | "rest"; id: string | null }
-  | { kind: "activity"; id: string | null; planId: string | null };
+  | { kind: "activity"; id: string | null; planId: string | null }
+  | { kind: "capture"; id: null; isRecording: boolean };
 
 const TITLE: Record<Sheet["kind"], string> = {
   session: "Sesión",
@@ -32,6 +34,7 @@ const TITLE: Record<Sheet["kind"], string> = {
   "session-outcome": "¿Qué pasó?",
   "session-form": "Editar plan",
   activity: "Editar entreno",
+  capture: "Cuéntame tu entreno",
   period: "Viaje o vacaciones",
   rest: "Descanso",
 };
@@ -56,12 +59,6 @@ interface CalendarSheetProps {
   onCommit: (commit: Commit) => void;
 }
 
-const NOT_JUDGED = { outcomeOverride: null, outcomeReason: null, outcomeReasonCategory: null } as const;
-
-/** The plan without its "missed", once it is done or has another day. Null when there is nothing to change. */
-const withoutMissed = (plan: PlannedSession | null | undefined) =>
-  plan?.outcomeOverride === "missed" ? { ...plan, ...NOT_JUDGED } : null;
-
 export function CalendarSheet(props: CalendarSheetProps) {
   const { sheet, onChange } = props;
   return (
@@ -76,6 +73,15 @@ function SheetContent({ sheet, ...props }: CalendarSheetProps & { sheet: Sheet }
   const find = <T extends { readonly id: string }>(records: readonly T[]) => records.find(({ id }) => id === sheet.id) ?? null;
 
   if (sheet.kind === "activity") return <ActivitySheet {...props} sheet={sheet} />;
+  if (sheet.kind === "capture") {
+    return (
+      <CaptureSheet
+        {...props}
+        startsRecording={sheet.isRecording}
+        onTypeByHand={() => props.onChange({ kind: "activity", id: null, planId: null })}
+      />
+    );
+  }
   if (sheet.kind === "period") {
     const period = find(data.periods);
     return (
@@ -155,7 +161,7 @@ function SessionSheet({ session, today, timeZone, sports, exercises, onChange, o
     const activity = { id: crypto.randomUUID(), ...activityAsPlanned(plan, timeZone) };
     const cleared = withoutMissed(plan);
     onCommit({
-      edits: [...(cleared ? [saveRecord("planned_sessions", cleared)] : []), saveRecord("activities", activity)],
+      edits: activityEdits(activity, [], { sessions: [plan] }),
       undo: {
         message: "Entreno registrado.",
         edits: [...(cleared ? [saveRecord("planned_sessions", plan)] : []), removeRecord("activities", activity)],
@@ -207,14 +213,9 @@ function ActivitySheet({ sheet, accountId, data, day, timeZone, sports, exercise
       sports={sports}
       exercises={exercises}
       onSave={async (payload, created) => {
-        const cleared = withoutMissed(data.sessions.find(({ id }) => id === payload.plannedSessionId));
         const newId = payload.externalId ? await stableId(accountId, payload.externalId) : crypto.randomUUID();
         onCommit({
-          edits: [
-            ...created.map((exercise) => saveRecord("strength_exercises", exercise)),
-            ...(cleared ? [saveRecord("planned_sessions", cleared)] : []),
-            upsert("activities", saved?.id ?? newId, payload),
-          ],
+          edits: activityEdits({ ...payload, id: saved?.id ?? newId }, created, data),
           day: payload.localDate,
         });
       }}
