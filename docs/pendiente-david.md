@@ -71,10 +71,10 @@ Groq procesa los datos en EE. UU.: la página de privacidad ya lo dice. Revísal
 
 ## 7. Garmin
 
-No se puede hacer sin ti: la API de Garmin necesita una solicitud aprobada.
+Hay dos caminos:
 
-1. Pide acceso al [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/) (Activity API). Piden datos de la empresa y del uso.
-2. Cuando te lo aprueben, pásame lo que te den **sin las claves**: el nombre de la API y su documentación. Las claves van a AWS con `var set … --secret`, como las demás.
+1. **API personal (para probar, sin aprobación).** Cada persona genera su propia clave en Garmin Connect (`connect.garmin.com/app/settings/personalApiToken`) y solo da acceso a sus datos. Solo lectura, token de 24 h, la clave caduca en 30, 90 o 180 días o en un año. Garmin dice que «no está pensada para apps comerciales con varios usuarios»: vale para Jorge y para ti mientras probamos. Pendiente: decidir si se programa y leer las condiciones que se aceptan al crear la clave.
+2. **Nivel Starter (para abrir la app a más gente).** Pide acceso al [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/) (Activity API). Piden datos de la empresa y del uso. Cuando te lo aprueben, pásame lo que te den **sin las claves**; las claves van a AWS con `var set … --secret`.
 
 Mientras tanto, Jorge puede subir sus `.fit` uno a uno o el zip de su cuenta de Garmin desde Perfil → Importar historial.
 
