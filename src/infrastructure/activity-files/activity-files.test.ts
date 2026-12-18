@@ -4,49 +4,7 @@ import { readFit } from "./fit";
 import { readActivityFile, unpack } from "./read-activity-file";
 import { readGpx, readTcx, type XmlNode } from "./xml-workouts";
 
-const START = Date.parse("2026-12-17T07:00:00Z");
-const FIT_START = START / 1000 - 631_065_600;
-
-type Field = readonly [number: number, size: 1 | 2 | 4, baseType: number, value: number];
-
-/** Writes a minimal FIT file: a definition and a data record per message. */
-function fitFile(messages: readonly { global: number; fields: readonly Field[] }[]): ArrayBuffer {
-  const body: number[] = [];
-  const push = (value: number, size: number) => {
-    for (let byte = 0; byte < size; byte += 1) body.push(Math.floor(value / 256 ** byte) % 256);
-  };
-  for (const { global, fields } of messages) {
-    body.push(0x40, 0, 0);
-    push(global, 2);
-    body.push(fields.length, ...fields.flatMap(([number, size, baseType]) => [number, size, baseType]), 0x00);
-    for (const [, size, , value] of fields) push(value, size);
-  }
-  const header = [14, 0x20, 0, 0, body.length % 256, Math.floor(body.length / 256), 0, 0, 0x2e, 0x46, 0x49, 0x54, 0, 0];
-  return new Uint8Array([...header, ...body, 0, 0]).buffer;
-}
-
-const session = (start: number, sport: number) => ({
-  global: 18,
-  fields: [
-    [2, 4, 0x86, start],
-    [5, 1, 0x00, sport],
-    [6, 1, 0x00, 0],
-    [8, 4, 0x86, 1_800_500],
-    [9, 4, 0x86, 600_050],
-    [16, 1, 0x02, 151],
-    [17, 1, 0x02, 0xff],
-    [22, 2, 0x84, 43],
-  ] as const,
-});
-const lap = (start: number, intensity: number, seconds: number) => ({
-  global: 19,
-  fields: [
-    [2, 4, 0x86, start],
-    [8, 4, 0x86, seconds * 1000],
-    [9, 4, 0x86, 100_000],
-    [23, 1, 0x00, intensity],
-  ] as const,
-});
+import { FIT_START, fitFile, lap, session, START } from "./fit-file-fixture";
 
 describe("readFit", () => {
   it("reads the summary and the laps, and skips what it does not know", () => {

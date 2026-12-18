@@ -51,7 +51,7 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 ## Fase 2: reportes y deportes
 
-- [ ] Importar historial desde el archivo de exportación de Strava/Garmin (zip con .fit/.gpx/.csv), sin duplicados.
+- [x] Importar historial desde el zip de exportación de Garmin (o cualquier zip con .fit/.gpx/.tcx), sin duplicados y en el propio móvil. Pendiente: el .csv y nombrar Strava (decisión de David).
 
 - [x] Reportes por semana, mes, 6 meses y año: evolución del ritmo, horas frente al periodo anterior, mejores marcas, volumen por deporte, cumplimiento del plan, motivos de las no hechas, carga semanal.
 - [x] Deportes personalizados y elección de deportes principales.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ImportedLap, type ImportedWorkout, isSameWorkout, matchSport, toActivity } from "./imported-workout";
+import { type ImportedLap, type ImportedWorkout, isSameWorkout, matchSport, pickNewWorkouts, toActivity } from "./imported-workout";
 
 const sports = [
   { id: "run", fit: { sport: "running", subSport: "generic" } },
@@ -66,5 +66,25 @@ describe("isSameWorkout", () => {
     expect(isSameWorkout(at("2026-12-17T07:00:00Z"), at("2026-12-17T07:01:30Z"))).toBe(true);
     expect(isSameWorkout(at("2026-12-17T07:00:00Z"), at("2026-12-17T08:00:00Z"))).toBe(false);
     expect(isSameWorkout(at(null), at(null))).toBe(false);
+  });
+});
+
+describe("pickNewWorkouts", () => {
+  const key = (externalId: string | null, startedAt: string | null) => ({ externalId, startedAt });
+
+  it("skips what is already there and what the file has twice", () => {
+    const known = [key("garmin-1", "2025-03-01T07:00:00.000Z"), key(null, "2025-03-05T18:00:00.000Z")];
+    const found = [
+      key("garmin-1", "2025-03-01T07:00:00.000Z"),
+      key("strava-9", "2025-03-05T18:00:40.000Z"),
+      key("strava-10", "2025-03-08T07:00:00.000Z"),
+      key("garmin-2", "2025-03-08T07:01:30.000Z"),
+      key("garmin-3", "2025-03-08T07:05:00.000Z"),
+      key("only-id", null),
+    ];
+    expect(pickNewWorkouts(found, known)).toEqual({
+      fresh: [found[2], found[4], found[5]],
+      repeated: 3,
+    });
   });
 });

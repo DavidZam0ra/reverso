@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
@@ -28,5 +29,18 @@ export function ListRowButton({ label, value, onClick }: ListRowProps & { onClic
         <Icon name="chevron-right" className="size-4" />
       </span>
     </button>
+  );
+}
+
+/** A setting that goes to its own screen. */
+export function ListRowLink({ label, value, href }: ListRowProps & { href: string }) {
+  return (
+    <Link href={href} className={ROW_CLASS}>
+      <span>{label}</span>
+      <span className="flex items-center gap-xs text-right text-text-muted">
+        {value}
+        <Icon name="chevron-right" className="size-4" />
+      </span>
+    </Link>
   );
 }

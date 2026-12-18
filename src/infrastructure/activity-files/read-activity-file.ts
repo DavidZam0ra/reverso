@@ -1,32 +1,16 @@
 import type { ImportedWorkout } from "@/domain/activities/imported-workout";
 import { ActivityFileError } from "./file-error";
 import { readFit } from "./fit";
+import { unpack } from "./unpack";
 import { readGpx, readTcx, type XmlNode } from "./xml-workouts";
+
+export { unpack };
 
 /** Runs in the browser: the file never leaves the device, and it works without coverage. */
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 /** XML is wordy: a long ride is a few megabytes of text once decompressed. */
 const MAX_UNPACKED_BYTES = 40 * 1024 * 1024;
-
-/** Decompresses with a limit, so that a small file cannot fill the memory. */
-export async function unpack(data: Blob, format: CompressionFormat, maxBytes: number): Promise<ArrayBuffer> {
-  const reader = data.stream().pipeThrough(new DecompressionStream(format)).getReader();
-  const chunks: Uint8Array<ArrayBuffer>[] = [];
-  let size = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return await new Blob(chunks).arrayBuffer();
-      size += value.byteLength;
-      if (size > maxBytes) throw new ActivityFileError("too big once unpacked");
-      chunks.push(value);
-    }
-  } catch (error) {
-    await reader.cancel().catch(() => undefined);
-    throw error instanceof ActivityFileError ? error : new ActivityFileError("broken compression");
-  }
-}
 
 function toNode(element: Element): XmlNode {
   const children = [...element.children];

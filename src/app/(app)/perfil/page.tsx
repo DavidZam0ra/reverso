@@ -5,7 +5,7 @@ import { profileOf } from "@/app/composition";
 import type { AuthenticatedUser } from "@/application/ports/auth-gateway";
 import { coachUsagePercent, quotaMonthStart } from "@/domain/account/coach-usage";
 import { Card } from "@/ui/Card";
-import { ListRow } from "@/ui/ListRow";
+import { ListRow, ListRowLink } from "@/ui/ListRow";
 import { Page } from "@/ui/Page";
 import { ProgressBar } from "@/ui/ProgressBar";
 import { Skeleton } from "@/ui/states";
@@ -55,7 +55,7 @@ async function ProfileSections({ user }: { user: AuthenticatedUser }) {
       <Card title="Relojes y apps">
         <ListRow label="Garmin" value="Próximamente" />
         <ListRow label="Huawei · Apple Watch" value="Próximamente" />
-        <ListRow label="Importar historial (archivo)" value="Próximamente" />
+        <ListRowLink label="Importar historial (archivo)" value=".zip" href="/perfil/importar" />
       </Card>
       <PreferencesCard accountId={user.id} saved={preferences} />
       <Card title="Coach este mes">

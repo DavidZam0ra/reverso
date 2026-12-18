@@ -100,3 +100,36 @@ export function isSameWorkout(a: Pick<Activity, "externalId" | "startedAt">, b: 
   if (a.startedAt === null || b.startedAt === null) return false;
   return Math.abs(Date.parse(a.startedAt) - Date.parse(b.startedAt)) <= SAME_START_MS;
 }
+
+export type WorkoutKey = Pick<Activity, "externalId" | "startedAt">;
+
+const MINUTE_MS = 60_000;
+const minuteOf = (startedAt: string) => Math.floor(Date.parse(startedAt) / MINUTE_MS);
+
+/**
+ * The workouts that are not already there, nor twice in the file: an export has the same
+ * workout from the watch and from the phone. Fast enough for years of them.
+ */
+export function pickNewWorkouts<T extends WorkoutKey>(found: readonly T[], known: readonly WorkoutKey[]): { fresh: T[]; repeated: number } {
+  const ids = new Set<string>();
+  const minutes = new Map<number, WorkoutKey[]>();
+  const add = (key: WorkoutKey) => {
+    if (key.externalId) ids.add(key.externalId);
+    if (key.startedAt) minutes.set(minuteOf(key.startedAt), [...(minutes.get(minuteOf(key.startedAt)) ?? []), key]);
+  };
+  const isKnown = (key: WorkoutKey) => {
+    if (key.externalId && ids.has(key.externalId)) return true;
+    if (!key.startedAt) return false;
+    const minute = minuteOf(key.startedAt);
+    const near = [-2, -1, 0, 1, 2].flatMap((step) => minutes.get(minute + step) ?? []);
+    return near.some((other) => isSameWorkout(other, key));
+  };
+  known.forEach(add);
+  const fresh: T[] = [];
+  for (const workout of found) {
+    if (isKnown(workout)) continue;
+    fresh.push(workout);
+    add(workout);
+  }
+  return { fresh, repeated: found.length - fresh.length };
+}

@@ -17,6 +17,7 @@ async function fileOf(...activities: Activity[]): Promise<string[]> {
     },
     sportNames: async () => new Map([["run", "Correr"]]),
     exerciseNames: async () => new Map([["squat", "Sentadilla"]]),
+    workoutKeys: async () => [],
   };
   for await (const piece of exportTrainings(history)) file += piece;
   return file.split("\r\n");
