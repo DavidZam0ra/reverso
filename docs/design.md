@@ -98,12 +98,13 @@ Space Grotesk (`font-ui`) para la interfaz. La utilidad `num` pone JetBrains Mon
 | `Nav` | Inferior o lateral, según el ancho. |
 | `Button`, `ButtonLink`, `TextLink` | Primario (lima), secundario y peligro. `TextLink inline` solo dentro de una frase. |
 | `Field`, `PasswordField`, `SelectField`, `Checkbox` | Etiqueta siempre visible; la contraseña se puede mostrar. |
-| `ListRow`, `ListRowButton` | Fila de ajuste: nombre a la izquierda, valor a la derecha. Con flecha si abre algo. |
+| `ListRow`, `ListRowButton`, `ListRowLink` | Fila de ajuste: nombre a la izquierda, valor a la derecha. Con flecha si abre algo. |
 | `Card`, `Tile` | Tarjeta de 14 px / cifra con etiqueta. |
 | `Chip` | **Hecha**: fondo de la familia. **Planificada**: borde discontinuo. **En parte**: fondo + medio círculo. **Cambiada**: fondo + punto `changed`. **No hecha**: gris y tachada. El estado se lee también con lector de pantalla. |
 | `Badge` | Cumplida (lima), En línea y En parte (lima suave), Un poco por debajo (amarillo suave). |
 | `SegmentedControl` | Mes/Semana, periodos. Botones de 44 px. |
 | `ProgressBar` | 12 px; el porcentaje se escribe debajo, en mono. |
+| `LineChart` | SVG (la CSP no deja `style`). 2,5 px en lima con punto final; comparación en gris discontinuo; objetivo en blanco discontinuo; días fuera como banda amarilla al 10 %. Tocar la gráfica elige el punto y su valor sale encima; hay una lista oculta para el lector de pantalla. |
 | `BottomSheet` | `<dialog>` nativo anclado abajo (centrado en escritorio), para editar un dato o añadir un motivo. Sin asa de arrastre: se cierra con el botón, con Escape o tocando fuera. |
 | `EmptyState`, `ErrorState`, `Skeleton` | Los tres estados que toda vista debe tener. |
 | `Disclosure` | Detalle opcional, cerrado al principio. |
@@ -121,14 +122,19 @@ Space Grotesk (`font-ui`) para la interfaz. La utilidad `num` pone JetBrains Mon
 
 Descanso y recuperación: texto gris, sin color. "Libre" no se usa: un día vacío ya se ve vacío.
 
-### Por construir, en la fase de su pantalla
+| `CaptureBar` | Píldora fija sobre la navegación, con micrófono de 44 px en lima. Solo aparece con la IA activada. |
+| `SplitsChart` | Más alto = más rápido; objetivo en línea discontinua; lima si cumple, `accent-soft` con borde si no. |
 
-| Componente | Notas |
+Lo que comparten calendario, reportes, objetivos e importación (deportes, formatos, `SportSelect`) vive en `src/app/(app)/_training/`.
+
+### Otras pantallas
+
+| Pantalla | Notas |
 |---|---|
-| Barra de captura | Píldora fija sobre la navegación, con micrófono de 44 px en lima. |
-| Gráfica de parciales | Más alto = más rápido; objetivo en línea discontinua; lima si cumple, `accent-soft` con borde si no. |
-| Gráficas de líneas | 2,5 px en lima con punto final; comparación en gris discontinuo; objetivo en blanco discontinuo; periodo fuera como banda amarilla al 10 %. |
-| Chat del coach | Usuario en burbuja lima, coach en tarjeta; cada propuesta con su botón "Añadir al jueves". |
+| Reportes | Semana, mes, 6 meses y año, con anterior y siguiente (nunca el futuro). Cifras arriba y "de dónde sale" el % del plan. Tres bloques: Progreso (ritmo, horas frente al periodo anterior, fuerza), Volumen (por deporte con su color, esfuerzo por semana explicado, motivos) y Marcas. En ciclismo, km/h. |
+| Objetivos | Tarjeta por objetivo: principal primero, insignia de estado (Por encima lima, En línea lima suave, Por debajo amarillo suave), barra del camino con la cuenta que la explica, razones del estado e hitos que se marcan con un toque. |
+| Coach | Usuario en burbuja lima, coach en tarjeta; aviso amarillo fijo si se habla de señales de alarma; propuestas al lado en escritorio, cada una con "Añadir al jueves" y "Descartar". |
+| Importar historial | Desde el perfil. Instrucciones en tres pasos, lectura con barra de progreso, resumen (nuevos, repetidos, ilegibles) y deporte para los que no lo dicen. |
 
 ## Estados de cada vista
 
@@ -168,5 +174,4 @@ Diferencias entre Stitch y `docs/contexto.md` o `docs/modelo-datos.md`. Hasta qu
 
 | Tema | Diferencia | Fase |
 |---|---|---|
-| Reportes | Faltan el periodo "año", ritmo de natación, progresión de fuerza, la explicación del esfuerzo y la fecha y comparación de las marcas | 2 |
-| Objetivos | Faltan de dónde sale el % y cuál es el principal | 3 |
+| — | Lo que faltaba en reportes y objetivos ya está hecho, siguiendo `docs/contexto.md`. | — |

@@ -57,6 +57,29 @@ Desde ese momento, cada push a `main` despliega en producción.
 2. Guárdalo en AWS: `aws amplifygen3 var set CRON_SECRET --secret --env production`
 3. Guarda el mismo en GitHub como secreto `CRON_SECRET`, y la dirección de producción como secreto `PRODUCTION_APP_URL`.
 
-## Decisiones para la Fase 1
+## 6. Activar la IA (notas de voz y texto, y el coach)
 
-Lo que Stitch no dibuja o cambia frente a `docs/contexto.md` está en "Pendiente de decidir", en `docs/design.md`. Para empezar el calendario hacen falta las cinco filas de la Fase 1.
+Sin esto la app funciona entera, pero sin la barra de voz ni el coach.
+
+1. Crea una cuenta en [Groq](https://console.groq.com) y una clave en API Keys.
+2. En la consola de Groq, pon un límite de gasto mensual (por ejemplo, 10 $). La app tiene además su propio tope: `AI_MONTHLY_BUDGET_USD`, 5 $ si no lo cambias.
+3. Busca en la configuración de datos de Groq la opción de no guardar las peticiones (retención cero) y actívala si está disponible para tu cuenta. Son datos de salud.
+4. Guarda la clave en AWS (te la pide sin mostrarla): `aws amplifygen3 var set GROQ_API_KEY --secret --env preview`, y lo mismo con `--env production`.
+5. En local, ponla en `.env.local` (no se sube al repo) y reinicia `aws amplifygen3 local run`.
+
+Groq procesa los datos en EE. UU.: la página de privacidad ya lo dice. Revísalo en el paso 3.
+
+## 7. Garmin
+
+No se puede hacer sin ti: la API de Garmin necesita una solicitud aprobada.
+
+1. Pide acceso al [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/) (Activity API). Piden datos de la empresa y del uso.
+2. Cuando te lo aprueben, pásame lo que te den **sin las claves**: el nombre de la API y su documentación. Las claves van a AWS con `var set … --secret`, como las demás.
+
+Mientras tanto, Jorge puede subir sus `.fit` uno a uno o el zip de su cuenta de Garmin desde Perfil → Importar historial.
+
+## Decisiones pendientes
+
+1. **Strava en importar historial.** El importador lee cualquier zip con `.fit`, `.gpx` o `.tcx`, y eso incluye el zip que Strava te deja descargar. `CLAUDE.md` prohíbe Strava (por su API) y `docs/contexto.md` pide revisar sus condiciones para este caso. Por eso la pantalla solo nombra Garmin. ¿La nombramos también?
+2. **El `.csv` del historial.** Aún no se lee: el de Strava es suyo y el de Garmin no trae entrenos. Dime si lo necesitas.
+3. **Cuota del plan gratis.** 200.000 tokens y 100 peticiones al mes. Calculo que una pregunta al coach gasta entre 5.000 y 15.000 tokens (sin medir aún con Groq de verdad): saldrían unas 15–40 preguntas al mes. ¿Te vale?

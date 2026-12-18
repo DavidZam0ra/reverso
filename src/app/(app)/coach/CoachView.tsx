@@ -142,7 +142,7 @@ export function CoachView({ accountId, today, conversation, suggestions: initial
                 key={index}
                 className={
                   message.role === "user"
-                    ? "max-w-[85%] self-end rounded-card bg-surface-2 px-lg py-md break-words whitespace-pre-line"
+                    ? "max-w-[85%] self-end rounded-card bg-accent px-lg py-md text-on-accent break-words whitespace-pre-line"
                     : "flex flex-col gap-sm rounded-card border border-border bg-surface px-lg py-md"
                 }
               >
