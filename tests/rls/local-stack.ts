@@ -9,7 +9,7 @@ import { z } from "zod";
  * Helpers for the tests that need `aws amplifygen3 local run`. They call the Data API as real
  * users: SQL cannot stand in for a user, because amplify_admin bypasses RLS (ADR 0001).
  */
-const LOCAL_PUBLISHABLE_KEY = "hpk_v1.local";
+export const LOCAL_PUBLISHABLE_KEY = "hpk_v1.local";
 
 function readLocalEndpoint(): string {
   const file = JSON.parse(readFileSync("amplify.local.json", "utf8")) as unknown;

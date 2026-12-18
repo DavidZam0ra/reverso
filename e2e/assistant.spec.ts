@@ -20,6 +20,7 @@ let server: Server;
 
 test.beforeAll(async () => {
   server = await startFakeGroq(({ messages }) => {
+    if (messages[0]?.content.includes("entrenador de Reverso")) return coach(messages);
     const said = messages.at(-1)?.content ?? "";
     const run = {
       status: "done",
@@ -39,6 +40,19 @@ test.beforeAll(async () => {
     return { calls: [{ name: "extract_workout_sessions", arguments: { sessions } }] };
   }, VOICE);
 });
+
+/** The coach looks at the goals and proposes a session; with an alarm sign it only answers. */
+function coach(messages: readonly { role: string; content: string }[]) {
+  const question = messages.findLast(({ role }) => role === "user")?.content ?? "";
+  if (question.includes("dolor agudo")) return { text: "Para eso, mejor que te vea un fisio." };
+  if (messages.some(({ role }) => role === "tool")) return { text: "Te propongo un rodaje suave para soltar piernas." };
+  return {
+    calls: [
+      { name: "get_goal", arguments: {} },
+      { name: "propose_sessions", arguments: { sessions: [{ date: dayFromToday(3), sport: "Correr", title: "Rodaje suave", minutes: 40 }] } },
+    ],
+  };
+}
 
 test.afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
@@ -109,3 +123,26 @@ test("a note told without coverage waits on the phone", async ({ page, request, 
   await saving(page, () => button(page, "Guardar").click());
   await expect(button(page, "Cuéntame tu entreno…")).toBeVisible();
 });
+
+test("a person asks the coach and adds what it proposes", async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openNewAccount(page, request);
+  await page.goto("/coach");
+  await button(page, "¿Qué hago esta semana?").click();
+  const conversation = page.getByRole("list", { name: "Conversación" });
+  await expect(conversation).toContainText("Te propongo un rodaje suave");
+  await expect(page.getByText("Rodaje suave", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: /^Añadir al / }).click();
+  await expect(page.getByText(/^Añadida al /)).toBeVisible();
+  await page.goto(`/calendario?dia=${dayFromToday(3)}`);
+  await expect(chosenDay(page)).toHaveAccessibleName(/Correr, pendiente/);
+
+  await page.goto("/coach");
+  await expect(conversation).toContainText("Te propongo un rodaje suave");
+  await expect(page.getByRole("button", { name: /^Añadir al / })).toHaveCount(0);
+  await page.getByLabel("Tu pregunta").fill("Tengo un dolor agudo en la rodilla");
+  await button(page, "Preguntar").click();
+  await expect(conversation.getByRole("note")).toContainText("médico o un fisio");
+});
+
