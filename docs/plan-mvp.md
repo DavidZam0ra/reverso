@@ -59,7 +59,7 @@ Cada pantalla se hace en su fase, con su interactividad real y los estados vací
 
 ## Fase 3: objetivos y coach
 
-- [ ] Objetivos con hitos, barra de progreso y estado en línea / por debajo / por encima.
+- [x] Objetivos con hitos, barra de progreso y estado en línea / por debajo / por encima.
 - [ ] Chat del coach con herramientas sobre la BD, propuestas aceptables y límites.
 - [x] Cuotas de IA por plan, registro en `ai_usage` y tope de gasto global.
 

@@ -107,6 +107,7 @@ function ItemForm({ item, data, sports, exercises, onChange }: ReviewData & { it
         session={plan}
         day={plan.localDate}
         sports={sports}
+        goals={data.goals}
         onSave={(payload) => onChange({ ...item, plan: { ...payload, id: plan.id } })}
       />
     );

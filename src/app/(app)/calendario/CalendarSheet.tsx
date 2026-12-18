@@ -113,6 +113,7 @@ function SheetContent({ sheet, ...props }: CalendarSheetProps & { sheet: Sheet }
         session={planned}
         day={day}
         sports={sports}
+        goals={data.goals}
         onSave={(payload) =>
           onCommit({ edits: [upsert("planned_sessions", planned?.id ?? crypto.randomUUID(), payload)], day: payload.localDate })
         }
